@@ -9,10 +9,12 @@ between the folders, and any version can be installed or removed on its own.
 | v2 · ПЭТРЭЛ cockpit | [`v2-cockpit/`](v2-cockpit/) | Drafting-paper wallpaper, Soviet-turquoise instrument panel on the left, 24-hour solar dial on the right |
 | v3 · PETREL | [`v3-petrel/`](v3-petrel/) | Goya across the full screen, petrol-green console with amber readings, the PETREL insignia throughout |
 | v4 · ПЭТРЭЛ Caravaggio | [`v4-caravaggio/`](v4-caravaggio/) | Caravaggio in chiaroscuro, analogue-display amber, the two-bird emblem drawn in on boot and keeping watch; dark only |
+| v5 · ПЭТРЭЛ display | [`v5-neptune/`](v5-neptune/) | Soyuz "Neptune" display look: black screens, orange lettering, boxed cells, turquoise accent, red warnings; Caravaggio full width; hideable system display; dark only |
 
 ![v2](v2-cockpit/previews/desktop-day.png)
 ![v3](v3-petrel/previews/desktop-night.jpg)
 ![v4](v4-caravaggio/previews/desktop.jpg)
+![v5](v5-neptune/previews/system-display-warning.jpg)
 
 ## Each version has three scripts
 
@@ -20,13 +22,13 @@ between the folders, and any version can be installed or removed on its own.
 | --- | --- | --- |
 | `bureau-theme.sh` | Desktop, apps, top bar, icons, sounds, terminal, VS Code | your normal user |
 | `bureau-login-boot.sh` | Boot screen, login screen, lock-screen lettering | asks for your password (sudo) |
-| `bureau-firefox.sh` | Firefox (and, in v3 and v4, the start page) | Firefox closed |
+| `bureau-firefox.sh` | Firefox (and, from v3 on, the start page) | Firefox closed |
 
 Install in that order, from a terminal inside your GNOME session, then log out and back in.
 Restart once to see the boot screen.
 
 ```bash
-cd ~/linux-customization/v4-caravaggio  # or v3-petrel, v2-cockpit
+cd ~/linux-customization/v5-neptune     # or v4-caravaggio, v3-petrel, v2-cockpit
 bash bureau-theme.sh
 bash bureau-login-boot.sh
 bash bureau-firefox.sh
@@ -47,13 +49,13 @@ bash bureau-theme.sh --undo
 ```
 
 Then install the other version as above, and log out and back in.
-Fonts stay installed after an undo: OpenGost Type B and IBM Plex for v2 and v3; Cormorant Garamond, Montserrat and IBM Plex for v4.
+Fonts stay installed after an undo: OpenGost Type B and IBM Plex for v2, v3 and v5; Cormorant Garamond, Montserrat and IBM Plex for v4.
 
 ## Credits
 
 - Wallpaper in v3: Francisco Goya, *El sueño de la razón produce monstruos*
   (Los Caprichos, plate 43, 1799). Public domain.
-- Wallpaper in v4: Caravaggio, *David with the Head of Goliath* (c. 1607, Kunsthistorisches Museum, Vienna). Public domain.
+- Wallpaper in v4 and v5: Caravaggio, *David with the Head of Goliath* (c. 1607, Kunsthistorisches Museum, Vienna). Public domain.
 - Lettering: [OpenGost](https://codeberg.org/nadevko/opengostfonts) (SIL Open Font License),
   downloaded at install time; IBM Plex from Fedora's packages.
 - Silver price (optional): [xaus.com](https://xaus.com) public spot API.
