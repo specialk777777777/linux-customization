@@ -1,5 +1,7 @@
 # v7 · PETREL (GOST console)
 
+_Current: v7.1 — fixes the empty top bar on GNOME 51 and goes further into the console look (see [v7.1](#v71) below)._
+
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
   - "Petrel GOST" for the interface and documents;
@@ -17,9 +19,9 @@ Everything else is as in v6: warm black, muted orange, amber for focus, turquois
 | --- | --- |
 | ![dropdowns](previews/dropdowns.jpg) | ![boot and unlock](previews/boot-and-unlock.jpg) |
 | ![login](previews/mockup-login.jpg) | ![icons](previews/icons.jpg) |
-| ![start page](previews/firefox-start-page.jpg) | |
+| ![start page](previews/firefox-start-page.jpg) | ![lock](previews/mockup-lock.jpg) |
 
-All previews use the real slanted GOST. The emulation layer is on in the desktop previews. The boot frames, icons, start page, dial and clock digits come from the scripts' own code. The top bar and dropdown frames and the login screen (`mockup-login.jpg`) are mock-ups of the intended look.
+All previews use the real slanted GOST. The emulation layer is on in the desktop previews. The boot frames, icons, start page, dial and clock digits come from the scripts' own code. The top bar and dropdown frames and the login and lock screens (`mockup-*.jpg`) are mock-ups of the intended look.
 
 ## What changed from v6
 
@@ -50,6 +52,29 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.1
+
+**The fix.** GNOME 51 removed `Shell.GLSLEffect`, which the display emulation was built on. Because that module was loaded up front, its failure stopped the whole top-bar extension from starting: no instruments, no emblem, and GNOME's own clock and calendar stayed. Now:
+- the emulation uses `Clutter.ShaderEffect` with a Cogl snippet on GNOME 51 and keeps `Shell.GLSLEffect` on 45–50;
+- each part of the bar (emblem, readouts, CHECK lamp, clock, date-menu takeover, emulation) starts on its own, so one failure can't empty the bar again;
+- the install ends with a check-up, and installs `petrel-doctor`. Run it if anything is missing after logging back in: it prints what GNOME makes of each part, plus any errors.
+
+**More console:**
+- **Top bar:** every readout, the emblem (now with PETREL beside it), the clock and LOG sit in their own small framed window with a faint inner glow. The readings and status icons have a soft phosphor glow, and a double rule runs under the bar.
+- **Clock:** the segment digits get a backlit halo.
+- **Menus:** a double inner rule, glowing plates and readings, and square sub-menus.
+- **Quick settings:** square keys, titles in capitals, and an amber bar on the ones that are on.
+- **Notifications:** console messages with a red rule down the left, the source in capitals and the body in the fixed-width GOST.
+- **Dialogs, overview, app grid and Alt+Tab:** square frames, plates and labels in capitals.
+- **Lock screen:** the same console frame as the login screen (PETREL-4 OPERATOR TERMINAL, the host, and a red TERMINAL LOCKED status), with a glowing clock in a framed panel.
+- **Apps:**
+  - windows get a double rule;
+  - group titles become lit label plates;
+  - window titles, headings and readings glow slightly;
+  - entries, property values, tooltips and the Files path bar use the fixed-width GOST;
+  - every corner is square.
+- **Display emulation:** a touch more: slightly deeper scan lines and a faint warm phosphor cast on bright areas. Super+Shift+D still turns it off.
 
 ## Install
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.1, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -276,6 +276,7 @@ if [[ "$MODE" == undo ]]; then
   remove_dir "$EXT_DIR/$EMBLEM_UUID"
   remove_dir "$EXT_DIR/$DISPLAY_UUID"
   remove_dir "$EXT_DIR/$INSTR_UUID"
+  rm -f -- "$HOME/.local/bin/petrel-doctor"
   remove_dir "$EXT_DIR/$CLOCK_UUID"
   remove_dir "$EXT_DIR/$DIAL_UUID"
   remove_dir "$EXT_DIR/$LOCK_UUID"
@@ -344,7 +345,7 @@ step "3. App colors"
 mkdir -p "$CONF/gtk-4.0"
 backup_if_foreign "$CONF/gtk-4.0/gtk.css"
 cat > "$CONF/gtk-4.0/gtk.css" <<'CSS'
-/* bureau-theme.sh v7 (PETREL) - dark only. Delete this file (or run --undo) to remove it. */
+/* bureau-theme.sh v7.1 (PETREL) - dark only. Delete this file (or run --undo) to remove it. */
 /* An old display, softened: warm black, muted orange lettering in GOST, thin rules. Amber marks what's
    in focus, turquoise is the accent (selection, links, focus), red is every warning and destructive act. */
 :root {
@@ -367,13 +368,13 @@ cat > "$CONF/gtk-4.0/gtk.css" <<'CSS'
   --thumbnail-bg-color: #110E0B; --thumbnail-fg-color: #D9934A;
   --shade-color: rgb(0 0 0 / 0.5); --scrollbar-outline-color: transparent;
   --border-color: #2E2215;
-  --window-radius: 2px;
+  --window-radius: 0;
   --petrel-or: #D9934A; --petrel-soft: #B07A40; --petrel-dim: #6E4A26; --petrel-rule: #3A2A18; --petrel-faint: #2E2215;
   --petrel-hi: #E6B65C; --petrel-tur: #55B3A8; --petrel-red: #D3523C; --petrel-redtext: #EE9A86;
 }
 
 /* ---------- the window: a thin rule round the edge ---------- */
-window.csd, window.csd.solid-csd, dialog.csd, .dialog-sheet.csd { border-radius: 2px; }
+window.csd, window.csd.solid-csd, dialog.csd, .dialog-sheet.csd { border-radius: 0; }
 window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-left):not(.tiled-right) {
   box-shadow: 0 0 0 1px var(--petrel-rule), 0 8px 24px rgb(0 0 0 / 0.65);
 }
@@ -391,20 +392,20 @@ headerbar, .titlebar:not(headerbar) {
   min-height: 42px;
 }
 headerbar:backdrop { background-image: none; }
-windowtitle .title, headerbar .title { text-transform: uppercase; letter-spacing: 1px; color: var(--petrel-or); font-weight: normal; }
+windowtitle .title, headerbar .title { text-transform: uppercase; letter-spacing: 2px; color: var(--petrel-hi); font-weight: normal; }
 windowtitle .subtitle { color: var(--petrel-dim); }
 headerbar:backdrop windowtitle .title { color: var(--petrel-dim); }
 
 /* ---------- buttons: quiet boxed keys ---------- */
 button, menubutton > button, splitbutton > button, splitbutton > menubutton > button, dropdown > button, combobox > box > button {
   background-color: transparent; background-image: none; color: var(--petrel-or);
-  border: 1px solid var(--petrel-rule); border-radius: 2px; box-shadow: none; text-shadow: none;
+  border: 1px solid var(--petrel-rule); border-radius: 0; box-shadow: none; text-shadow: none;
 }
 button:hover { background-color: rgb(217 147 74 / 0.08); border-color: var(--petrel-dim); }
 button:active, button:checked { background-color: rgb(217 147 74 / 0.16); color: var(--petrel-hi); border-color: var(--petrel-dim); }
 button:disabled { color: var(--petrel-dim); border-color: var(--petrel-faint); }
 button.flat:not(:hover):not(:checked):not(:active) { border-color: transparent; }
-windowcontrols button { border: 1px solid var(--petrel-rule); border-radius: 2px; min-width: 24px; min-height: 24px; padding: 0; }
+windowcontrols button { border: 1px solid var(--petrel-rule); border-radius: 0; min-width: 24px; min-height: 24px; padding: 0; }
 windowcontrols button > image { background: none; box-shadow: none; color: var(--petrel-soft); }
 windowcontrols button:hover { background-color: rgb(217 147 74 / 0.12); }
 windowcontrols button.close:hover { border-color: var(--petrel-red); }
@@ -418,68 +419,80 @@ button.destructive-action {
                     repeating-linear-gradient(45deg, #B89420 0px, #B89420 3px, #141210 3px, #141210 6px);
   padding-left: 14px;
 }
-button.circular, button.pill { border-radius: 2px; }
+button.circular, button.pill { border-radius: 0; }
 
 /* ---------- entries ---------- */
 entry, spinbutton, searchbar > revealer > box > entry, .search-entry, passwordentry {
-  background-color: #0B0A08; color: var(--petrel-or); border: 1px solid var(--petrel-rule); border-radius: 2px;
+  background-color: #0B0907; color: var(--petrel-hi); font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; border: 1px solid var(--petrel-rule); border-radius: 0;
   box-shadow: none; caret-color: var(--petrel-hi);
 }
 entry:focus-within, spinbutton:focus-within { border-color: rgb(85 179 168 / 0.75); outline: none; }
 entry.error, entry.warning { border-color: var(--petrel-red); color: var(--petrel-redtext); }
 
 /* ---------- switches, checks, radios: square lamps ---------- */
-switch { border-radius: 2px; border: 1px solid var(--petrel-rule); background-color: #0B0A08; }
+switch { border-radius: 0; border: 1px solid var(--petrel-rule); background-color: #0B0A08; }
 switch:checked { border-color: rgb(230 182 92 / 0.6); background-color: rgb(230 182 92 / 0.1); }
-switch > slider { border-radius: 1px; background-color: var(--petrel-dim); box-shadow: none; }
+switch > slider { border-radius: 0; background-color: var(--petrel-dim); box-shadow: none; }
 switch:checked > slider { background-color: var(--petrel-hi); }
 check, radio { border: 1px solid var(--petrel-dim); background-color: #0B0A08; box-shadow: none; }
-check { border-radius: 1px; } radio { border-radius: 2px; }
+check { border-radius: 0; } radio { border-radius: 0; }
 check:checked, radio:checked { background-color: var(--petrel-hi); border-color: var(--petrel-hi); color: #0D0B09; }
 
 /* ---------- lists: rows separated by thin rules ---------- */
-list.boxed-list, .boxed-list, .boxed-list-separate { background-color: transparent; box-shadow: none; border: 1px solid var(--petrel-rule); border-radius: 2px; }
+list.boxed-list, .boxed-list, .boxed-list-separate { background-color: transparent; box-shadow: none; border: 1px solid var(--petrel-rule); border-radius: 0; }
 .boxed-list > row, list.boxed-list > row { background-color: #0F0D0A; border-bottom: 1px solid var(--petrel-faint); }
-.boxed-list-separate > row { background-color: #0F0D0A; border: 1px solid var(--petrel-rule); border-radius: 2px; margin-bottom: 6px; }
+.boxed-list-separate > row { background-color: #0F0D0A; border: 1px solid var(--petrel-rule); border-radius: 0; margin-bottom: 6px; }
 .boxed-list > row:hover { background-color: rgb(217 147 74 / 0.06); }
 row .subtitle { color: var(--petrel-soft); }
+/* group titles are label plates, like the top bar menus */
+preferencesgroup > box > box.header { background-color: #2A1E12; box-shadow: inset 3px 0 var(--petrel-hi); padding: 4px 10px; margin-bottom: 6px; }
 preferencesgroup .header .title, preferencesgroup > box > box.header label.heading {
-  color: var(--petrel-tur); text-transform: uppercase; letter-spacing: 1px; font-weight: normal;
+  color: var(--petrel-hi); text-transform: uppercase; letter-spacing: 1.5px; font-weight: normal;
+  text-shadow: 0 0 5px rgb(230 182 92 / 0.45);
 }
-.heading, .title-1, .title-2, .title-3, .title-4 { color: var(--petrel-hi); font-weight: normal; }
+preferencesgroup > box > box.header .description { color: var(--petrel-soft); }
+.heading, .title-1, .title-2, .title-3, .title-4 { color: var(--petrel-hi); font-weight: normal; text-shadow: 0 0 6px rgb(230 182 92 / 0.4); }
+/* readings glow a little, like a lit display */
+windowtitle .title, headerbar .title, .navigation-sidebar > row:selected label, button.suggested-action label,
+switch:checked > slider, check:checked, radio:checked { text-shadow: 0 0 5px rgb(230 182 92 / 0.45); }
+.numeric, .monospace, spinbutton > text, .dim-label.numeric { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; }
 .title-1, .title-2 { text-transform: uppercase; letter-spacing: 2px; }
 
 /* sidebars (Files places, Settings pages): the open page marked with an amber bar */
-.navigation-sidebar > row, .navigation-sidebar row { border-radius: 1px; margin: 1px 6px; min-height: 32px; background-color: transparent; }
+.navigation-sidebar > row, .navigation-sidebar row { border-radius: 0; margin: 1px 6px; min-height: 32px; background-color: transparent; }
 .navigation-sidebar > row:hover { background-color: rgb(217 147 74 / 0.07); }
 .navigation-sidebar > row:selected, .navigation-sidebar row:selected {
   background-color: rgb(230 182 92 / 0.08); color: var(--petrel-hi); box-shadow: inset 3px 0 var(--petrel-hi);
 }
-.navigation-sidebar label { text-transform: uppercase; letter-spacing: 0.5px; }
+.navigation-sidebar label { text-transform: uppercase; letter-spacing: 1px; }
+/* status pages (empty folders, no results): a dim console message */
+statuspage .title { text-transform: uppercase; letter-spacing: 2px; color: var(--petrel-soft); }
+statuspage .description { color: var(--petrel-dim); text-transform: uppercase; letter-spacing: 1px; }
+statuspage > scrolledwindow > viewport > box > clamp > box > image { color: var(--petrel-dim); -gtk-icon-shadow: 0 0 8px rgb(230 166 76 / 0.25); }
 
 /* selected files and list rows: turquoise */
 gridview > child:selected, listview > row:selected, columnview > listview > row:selected, flowbox > flowboxchild:selected {
   background-color: rgb(85 179 168 / 0.14); color: var(--petrel-tur); box-shadow: inset 0 0 0 1px rgb(85 179 168 / 0.6);
 }
-gridview > child { border-radius: 1px; }
+gridview > child { border-radius: 0; }
 columnview > listview > row { border-bottom: 1px solid var(--petrel-faint); }
 columnview > header > button { border: none; border-bottom: 1px solid var(--petrel-rule); text-transform: uppercase; color: var(--petrel-soft); }
 
 /* ---------- tabs ---------- */
-tabbar tab { border: 1px solid transparent; border-radius: 1px; margin: 3px 2px; }
+tabbar tab { border: 1px solid transparent; border-radius: 0; margin: 3px 2px; }
 tabbar tab:selected { border-color: var(--petrel-rule); color: var(--petrel-hi); background-color: rgb(230 182 92 / 0.06); box-shadow: inset 0 -2px rgb(230 182 92 / 0.7); }
 tabbar tab:hover { background-color: rgb(217 147 74 / 0.06); }
 
 /* ---------- menus and popovers ---------- */
 popover > contents, popover.menu > contents, .osd {
-  background-color: #100D0A; border: 1px solid var(--petrel-rule); border-radius: 2px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.6);
+  background-color: #100D0A; border: 1px solid var(--petrel-rule); border-radius: 0; box-shadow: 0 6px 18px rgb(0 0 0 / 0.6);
 }
 popover > arrow { background-color: #100D0A; border: 1px solid var(--petrel-rule); }
 popover.menu modelbutton:hover, popover.menu modelbutton:selected { background-color: rgb(217 147 74 / 0.1); color: var(--petrel-hi); }
 separator { background-color: var(--petrel-faint); }
 
 /* ---------- bars: segmented ---------- */
-progressbar > trough, levelbar > trough, scale > trough { background-color: #0B0A08; border: 1px solid var(--petrel-rule); border-radius: 1px; min-height: 6px; }
+progressbar > trough, levelbar > trough, scale > trough { background-color: #0B0A08; border: 1px solid var(--petrel-rule); border-radius: 0; min-height: 6px; }
 progressbar > trough > progress {
   background-color: transparent; border-radius: 0;
   background-image: repeating-linear-gradient(to right, #C98A45 0px, #C98A45 7px, transparent 7px, transparent 10px);
@@ -487,13 +500,13 @@ progressbar > trough > progress {
 levelbar > trough > block.filled, levelbar > trough > block.high, levelbar > trough > block.full { background-color: var(--petrel-soft); border-radius: 0; }
 levelbar > trough > block.low { background-color: var(--petrel-red); }
 scale > trough > highlight { background-color: var(--petrel-soft); border-radius: 0; }
-scale > trough > slider { background-color: var(--petrel-hi); border-radius: 1px; box-shadow: none; }
+scale > trough > slider { background-color: var(--petrel-hi); border-radius: 0; box-shadow: none; }
 
 /* ---------- console lettering: labels on keys and headings in capitals ---------- */
 button label, menubutton label, tabbar tab label, columnview > header > button label, preferencesgroup .header .title { text-transform: uppercase; letter-spacing: 0.5px; }
 
 /* ---------- warnings and notices: red ---------- */
-toast { background-color: #100D0A; color: var(--petrel-redtext); border: 1px solid rgb(211 82 60 / 0.7); border-radius: 2px; }
+toast { background-color: #100D0A; color: var(--petrel-redtext); border: 1px solid rgb(211 82 60 / 0.7); border-radius: 0; }
 banner > revealer > widget { background-color: #5A2418; color: #F2D6CC; }
 .error, label.error, .warning, label.warning { color: #E0705A; }
 infobar.warning > revealer > box, infobar.error > revealer > box { background-color: #5A2418; color: #F2D6CC; }
@@ -504,6 +517,25 @@ scrollbar > range > trough > slider:hover { background-color: var(--petrel-dim);
 
 /* ---------- text ---------- */
 textview, textview > text { background-color: #0B0A08; color: var(--petrel-or); }
+
+/* ---------- v7.1: more console ---------- */
+/* windows: a double rule round the edge, like a bezel-less panel */
+window.csd:not(.maximized):not(.fullscreen):not(.tiled):not(.tiled-left):not(.tiled-right) {
+  box-shadow: 0 0 0 1px var(--petrel-rule), 0 0 0 3px #0A0807, 0 0 0 4px var(--petrel-faint), 0 8px 24px rgb(0 0 0 / 0.65);
+}
+/* popover menus: a plate-like rule at the top and readings in capitals */
+popover.menu > contents { border-top: 3px solid var(--petrel-dim); }
+popover.menu modelbutton label { text-transform: uppercase; letter-spacing: 1px; }
+popover.menu modelbutton accelerator { color: var(--petrel-dim); font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; }
+/* tooltips: a small console note */
+tooltip, tooltip.background { background-color: #0F0C09; border: 1px solid var(--petrel-dim); border-radius: 0; color: var(--petrel-hi); }
+tooltip label { text-transform: uppercase; letter-spacing: 1px; font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; }
+/* boxed list rows: titles in capitals */
+.boxed-list > row .title, list.boxed-list > row .title, row.property .subtitle { text-transform: uppercase; letter-spacing: 1px; }
+row.property .title { color: var(--petrel-soft); }
+row.property .subtitle { color: var(--petrel-hi); font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; text-transform: none; }
+/* the path bar in Files reads like an address on a console */
+.path-bar button label, .linked.path-bar button label { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: 1px; }
 CSS
 rm -f -- "$CONF/gtk-4.0/petrel-frame-day.svg" "$CONF/gtk-4.0/petrel-frame-night.svg" "$CONF/gtk-4.0/petrel-watermark.svg"
 cat > "$CONF/gtk-4.0/petrel-bracket-left.svg" <<'SVG'
@@ -520,13 +552,13 @@ mkdir -p "$THEMES/$SHELL_THEME/gnome-shell"
 lock_import=""
 if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import='@import url("lockscreen.css");'; fi
 {
-  echo "/* bureau-theme.sh v7 (PETREL) */"
+  echo "/* bureau-theme.sh v7.1 (PETREL) */"
   echo '@import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");'
   [[ -n "$lock_import" ]] && echo "$lock_import"
   echo "stage { font-family: \"$GOST_FAMILY\", sans-serif; }"
   cat <<'CSS'
-/* the top bar: warm black, readouts as quiet cells divided by thin rules */
-#panel { background-color: #0D0B09; border-bottom: 1px solid #2A1E12; height: 32px; }
+/* the top bar: a console strip - every readout in its own small lit window */
+#panel { background-color: #0A0807; border-bottom: 1px solid #3A2A18; box-shadow: 0 1px 0 #0D0B09, 0 2px 0 #1E160E; height: 34px; }
 #panel:overview { background-color: #0D0B09; }
 #panel .panel-button {
   color: #D9934A; border: none; border-radius: 2px; margin: 3px 1px; padding: 0 8px;
@@ -535,39 +567,53 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
 #panel .panel-button:hover, #panel .panel-button:active, #panel .panel-button:checked, #panel .panel-button:focus {
   background-color: rgba(217, 147, 74, 0.10); box-shadow: none; color: #E6B65C;
 }
-#panel .panel-button .system-status-icon, #panel .panel-button StIcon { color: #C98A45; }
-#panel .petrel-readout, #panel .petrel-lamp { border-radius: 0; margin: 5px 0; border-right: 1px solid #2E2215; }
-#panel .petrel-mark { border-right: 1px solid #2E2215; border-radius: 0; margin: 5px 0; }
-.petrel-tag { font-size: 10.5px; color: #8A6234; }
-.petrel-value { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; font-size: 14px; color: #E6B65C; padding-left: 6px; }
-#panel .petrel-warn { background-color: rgba(211, 82, 60, 0.16); }
-#panel .petrel-warn .petrel-value { color: #EE9A86; }
+#panel .panel-button .system-status-icon, #panel .panel-button StIcon { color: #C98A45; icon-shadow: 0 0 5px rgba(230, 166, 76, 0.45); }
+#panel .petrel-readout, #panel .petrel-lamp, #panel .petrel-mark, #panel .petrel-log { border-radius: 0; margin: 4px 2px; padding: 0 1px; }
+#panel .petrel-readout-box, #panel .petrel-lamp-box, #panel .petrel-mark-box {
+  background-color: #0F0C09; border: 1px solid #3A2A18; border-radius: 0; padding: 0 8px;
+  box-shadow: inset 0 0 6px rgba(230, 166, 76, 0.10);
+}
+#panel .petrel-readout, #panel .petrel-lamp, #panel .petrel-mark { -natural-hpadding: 1px; -minimum-hpadding: 1px; }
+#panel .petrel-readout:hover, #panel .petrel-readout:checked, #panel .petrel-lamp:hover, #panel .petrel-mark:hover, #panel .petrel-mark:checked { background-color: transparent; }
+#panel .petrel-mark-box { padding: 0 9px 0 7px; }
+#panel .petrel-mark-icon { icon-shadow: 0 0 6px rgba(230, 166, 76, 0.6); }
+#panel .petrel-mark-label { color: #E6B65C; font-size: 11px; letter-spacing: 2px; padding-left: 7px; text-shadow: 0 0 6px rgba(230, 182, 92, 0.55); }
+#panel .petrel-mark:hover .petrel-mark-box, #panel .petrel-mark:checked .petrel-mark-box { border-color: #6E4A26; background-color: #15100B; }
+#panel .petrel-readout:hover .petrel-readout-box, #panel .petrel-readout:checked .petrel-readout-box { border-color: #6E4A26; background-color: #15100B; }
+.petrel-tag { font-size: 10.5px; color: #8A6234; letter-spacing: 1px; text-shadow: 0 0 4px rgba(176, 122, 64, 0.35); }
+.petrel-value { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; font-size: 14px; color: #E6B65C; padding-left: 7px;
+  text-shadow: 0 0 6px rgba(230, 182, 92, 0.55); }
+#panel .petrel-warn .petrel-readout-box { background-color: #1E0E0A; border-color: #6E2A1E; }
+#panel .petrel-warn .petrel-value { color: #EE9A86; text-shadow: 0 0 6px rgba(238, 154, 134, 0.55); }
 #panel .petrel-warn .petrel-tag { color: #B86A58; }
-#panel .petrel-lamp { background-color: rgba(211, 82, 60, 0.22); }
+#panel .petrel-lamp .petrel-lamp-box { background-color: #2A0F0A; border-color: #8E3020; box-shadow: inset 0 0 8px rgba(211, 82, 60, 0.35); }
 #panel .petrel-lamp .petrel-value, #panel .petrel-lamp .petrel-tag { color: #EE9A86; }
-#panel .petrel-lamp.petrel-alarm { background-color: #8E3020; }
+#panel .petrel-lamp.petrel-alarm .petrel-lamp-box { background-color: #8E3020; }
 #panel .petrel-lamp.petrel-alarm .petrel-value, #panel .petrel-lamp.petrel-alarm .petrel-tag { color: #F7E2DA; }
-#panel .petrel-clock { padding: 0 10px; }
-.petrel-clock-date { padding-left: 8px; }
-#panel .petrel-log { border-left: 1px solid #2E2215; border-radius: 0; margin: 5px 0; }
-#panel .petrel-log-unread { background-color: rgba(211, 82, 60, 0.22); }
+#panel .petrel-clock { padding: 0 12px; margin: 3px 0; border: 1px solid #3A2A18; border-radius: 0; background-color: #0F0C09;
+  box-shadow: inset 0 0 8px rgba(230, 166, 76, 0.12); }
+.petrel-clock-date { padding-left: 10px; }
+#panel .petrel-log { border: 1px solid #3A2A18; background-color: #0F0C09; padding: 0 8px; }
+#panel .petrel-log-unread { background-color: #2A0F0A; border-color: #8E3020; }
 #panel .petrel-log-unread .petrel-tag { color: #EE9A86; }
 #panel .petrel-log .messages-indicator { color: #EE9A86; }
 
-/* dropdowns: dark screens with thin rules; English titles with Cyrillic beneath */
+/* dropdowns: dark console screens with thin rules and lit readings */
 .popup-menu-content, .quick-settings, .calendar, .datemenu-popover {
   background-color: #0F0C09; border: 1px solid #4A3320; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); color: #D9934A;
 }
-.popup-menu-item { color: #D9934A; border-radius: 1px; }
+.popup-menu-content { padding: 6px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #0F0C09, inset 0 0 0 2px #2A1E12; }
+.popup-menu-item { color: #D9934A; border-radius: 0; }
+.popup-sub-menu { background-color: #0B0907; border-top: 1px solid #2A1E12; border-bottom: 1px solid #2A1E12; }
 .popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected { background-color: rgba(217, 147, 74, 0.10); color: #E6B65C; }
 .popup-separator-menu-item .popup-separator-menu-item-separator { background-color: transparent; height: 1px; border-top: 1px dashed #3A2A18; }
 /* console readouts: a label plate on each section, NAME . . . VALUE rows, keys in brackets */
 .petrel-head { padding: 0; margin: 6px 10px 4px; background-color: #2A1E12; border-left: 3px solid #E6B65C; border-radius: 0; }
-.petrel-head-label { color: #E6B65C; font-size: 11px; padding: 3px 8px; letter-spacing: 1px; }
+.petrel-head-label { color: #E6B65C; font-size: 11px; padding: 3px 8px; letter-spacing: 1.5px; text-shadow: 0 0 5px rgba(230, 182, 92, 0.5); }
 .petrel-row { padding-top: 1px; padding-bottom: 1px; min-width: 300px; }
 .petrel-row-key { color: #B07A40; font-size: 11.5px; }
 .petrel-row-dots { color: #4A3320; font-family: "Petrel GOST Mono", monospace; font-size: 11px; padding: 0 4px; }
-.petrel-row-value { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; color: #E6B65C; font-size: 12px; }
+.petrel-row-value { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; color: #E6B65C; font-size: 12px; text-shadow: 0 0 5px rgba(230, 182, 92, 0.45); }
 .petrel-row-value.petrel-warn, .petrel-row-key.petrel-warn { color: #EE9A86; }
 .petrel-row-value.petrel-go { color: #55B3A8; }
 .petrel-row-value.petrel-hi { color: #E6B65C; }
@@ -575,62 +621,107 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
 .petrel-key { border: none; border-radius: 0; padding: 2px 4px; margin-left: 6px; color: #D9934A; font-family: "Petrel GOST Mono", monospace; font-size: 11px; }
 .petrel-key:hover { background-color: rgba(217, 147, 74, 0.12); color: #E6B65C; }
 .petrel-hint { font-size: 9px; color: #6E4A26; }
-.petrel-action { font-family: "Petrel GOST Mono", monospace; font-size: 11px; color: #C98A45; }
+.petrel-action { font-family: "Petrel GOST Mono", monospace; font-size: 11px; color: #C98A45; letter-spacing: 1px; }
+.petrel-action:hover, .petrel-action:focus { color: #E6B65C; text-shadow: 0 0 5px rgba(230, 182, 92, 0.5); }
 .petrel-dial-item { padding: 8px 0; }
 
+/* quick settings (top right): square console keys, titles in capitals */
 .quick-toggle, .quick-toggle-menu-button, .quick-menu-toggle .quick-toggle {
-  background-color: #0F0D0A; color: #D9934A; border: 1px solid #3A2A18; border-radius: 2px; box-shadow: none;
+  background-color: #0F0C09; color: #D9934A; border: 1px solid #3A2A18; border-radius: 0; box-shadow: none;
 }
+.quick-toggle .quick-toggle-title, .quick-toggle-menu .header .title { text-transform: uppercase; letter-spacing: 1px; }
+.quick-toggle .quick-toggle-subtitle { color: #8A6234; text-transform: uppercase; font-size: 9pt; }
 .quick-toggle:hover { background-color: rgba(217, 147, 74, 0.10); }
 .quick-toggle:checked, .quick-toggle-menu-button:checked, .quick-menu-toggle .quick-toggle:checked {
-  background-color: rgba(230, 182, 92, 0.16); color: #E6B65C; border-color: rgba(230, 182, 92, 0.55);
+  background-color: #2A1E12; color: #E6B65C; border-color: #6E4A26; box-shadow: inset 3px 0 #E6B65C;
 }
-.quick-toggle-menu { background-color: #0D0B09; border: 1px solid #2E2215; border-radius: 2px; }
-.quick-settings-system-item .icon-button, .icon-button, .button { border: 1px solid #3A2A18; border-radius: 2px; background-color: transparent; color: #D9934A; }
-.icon-button:hover, .button:hover { background-color: rgba(217, 147, 74, 0.10); }
-.slider { -barlevel-active-background-color: #C98A45; -barlevel-background-color: #2A1E12; -slider-handle-radius: 5px; color: #E6B65C; }
+.quick-toggle:checked .quick-toggle-title { text-shadow: 0 0 5px rgba(230, 182, 92, 0.5); }
+.quick-toggle-menu { background-color: #0B0907; border: 1px solid #2E2215; border-radius: 0; }
+.quick-settings-system-item .icon-button, .icon-button, .button { border: 1px solid #3A2A18; border-radius: 0; background-color: transparent; color: #D9934A; }
+.icon-button:hover, .button:hover { background-color: rgba(217, 147, 74, 0.10); color: #E6B65C; }
+.slider { -barlevel-active-background-color: #C98A45; -barlevel-background-color: #2A1E12; -barlevel-height: 4px; -slider-handle-radius: 0; -slider-handle-border-width: 0; color: #E6B65C; }
+.quick-slider .slider-bin { border-radius: 0; }
 
-/* notifications are notices: red rule */
+/* notifications are console messages: a red rule down the left, the source in capitals */
 .message, .notification-banner, .message-notification-group .message {
-  background-color: #100D0A; border: 1px solid rgba(211, 82, 60, 0.7); border-radius: 2px; box-shadow: none; color: #E8B0A0;
+  background-color: #0F0C09; border: 1px solid #4A2018; border-left: 3px solid #D3523C; border-radius: 0; box-shadow: none; color: #E8B0A0;
 }
-.message .message-title, .message-header .message-source-title { color: #EE9A86; }
-.message .message-body { color: #D9A898; }
-.message-close-button, .message-expand-button { color: #EE9A86; border: 1px solid rgba(211, 82, 60, 0.5); border-radius: 2px; }
+.message .message-title, .message-header .message-source-title { color: #EE9A86; text-transform: uppercase; letter-spacing: 1px; text-shadow: 0 0 5px rgba(238, 154, 134, 0.4); }
+.message .message-body { color: #D9A898; font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; }
+.message-header .event-time { color: #8A6234; font-family: "Petrel GOST Mono", monospace; }
+.message-close-button, .message-expand-button { color: #EE9A86; border: 1px solid rgba(211, 82, 60, 0.5); border-radius: 0; }
+.message-list-placeholder { color: #6E4A26; text-transform: uppercase; letter-spacing: 1px; }
+.message-list-clear-button { border-radius: 0; text-transform: uppercase; letter-spacing: 1px; }
 
-/* dialogs */
-.modal-dialog { background-color: #100D0A; border: 1px solid #3A2A18; border-radius: 2px; color: #D9934A; }
-.modal-dialog-button-box .button { border: 1px solid #3A2A18; border-radius: 2px; }
-.modal-dialog-button-box .button:default, .modal-dialog .button:default { background-color: rgba(230, 182, 92, 0.16); color: #E6B65C; border-color: rgba(230, 182, 92, 0.55); }
+/* dialogs: framed panels with a plate on top */
+.modal-dialog { background-color: #0F0C09; border: 1px solid #3A2A18; border-top: 3px solid #6E4A26; border-radius: 0; color: #D9934A; }
+.modal-dialog .modal-dialog-title, .end-session-dialog .modal-dialog-title { text-transform: uppercase; letter-spacing: 1.5px; color: #E6B65C; }
+.modal-dialog-button-box .button { border: 1px solid #3A2A18; border-radius: 0; text-transform: uppercase; letter-spacing: 1px; }
+.modal-dialog-button-box .button:default, .modal-dialog .button:default { background-color: #2A1E12; color: #E6B65C; border-color: #6E4A26; }
 .modal-dialog-button-box .button.destructive-action { background-color: #8E3020; color: #F7E2DA; border-color: #8E3020; }
 
-/* on-screen indicators (volume, brightness) */
-.osd-window { background-color: #100D0A; border: 1px solid #3A2A18; border-radius: 2px; color: #D9934A; }
-.osd-window .level { -barlevel-active-background-color: #C98A45; -barlevel-background-color: #2A1E12; height: 6px; border-radius: 0; }
+/* on-screen indicators (volume, brightness): a small framed gauge */
+.osd-window { background-color: #0F0C09; border: 1px solid #3A2A18; border-radius: 0; color: #D9934A; }
+.osd-window .level { -barlevel-active-background-color: #E6B65C; -barlevel-background-color: #2A1E12; height: 6px; border-radius: 0; }
+.osd-window StIcon { icon-shadow: 0 0 6px rgba(230, 166, 76, 0.5); }
 
-/* overview */
-#overviewGroup { background-color: #0D0B09; }
-#dash .dash-background { background-color: #100D0A; border: 1px solid #3A2A18; border-radius: 2px; }
-.search-entry { background-color: #0B0A08; color: #D9934A; border: 1px solid #3A2A18; border-radius: 2px; caret-color: #E6B65C; }
+/* overview: square frames, labels in capitals */
+#overviewGroup { background-color: #0A0807; }
+#dash .dash-background { background-color: #0F0C09; border: 1px solid #3A2A18; border-radius: 0; }
+.dash-separator { background-color: #3A2A18; }
+.search-entry { background-color: #0B0907; color: #E6B65C; border: 1px solid #3A2A18; border-radius: 0; caret-color: #E6B65C;
+  font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; }
 .search-entry:focus { border-color: rgba(85, 179, 168, 0.75); }
 .app-grid-running-dot, .app-well-app-running-dot { width: 12px; height: 2px; border-radius: 0; background-color: #E6B65C; }
-.overview-tile, .app-well-app .overview-icon, .grid-search-result .overview-icon { border-radius: 2px; }
-.overview-tile:hover, .app-well-app:hover .overview-icon, .grid-search-result:hover .overview-icon { background-color: rgba(217, 147, 74, 0.10); }
-.overview-tile:focus, .app-well-app:focus .overview-icon { background-color: rgba(85, 179, 168, 0.12); box-shadow: inset 0 0 0 1px rgba(85, 179, 168, 0.6); }
-.workspace-thumbnail-indicator { border: 1px solid #E6B65C; border-radius: 1px; }
-.window-caption { background-color: #100D0A; color: #D9934A; border: 1px solid #3A2A18; border-radius: 1px; }
+.overview-tile, .app-well-app .overview-icon, .grid-search-result .overview-icon, .app-folder { border-radius: 0; }
+.overview-tile .overview-label, .app-well-app .overview-label, .grid-search-result .overview-label { text-transform: uppercase; letter-spacing: 1px; font-size: 9.5pt; color: #B07A40; }
+.overview-tile:hover, .app-well-app:hover .overview-icon, .grid-search-result:hover .overview-icon { background-color: rgba(217, 147, 74, 0.08); box-shadow: inset 0 0 0 1px #3A2A18; }
+.overview-tile:focus, .app-well-app:focus .overview-icon { background-color: rgba(85, 179, 168, 0.10); box-shadow: inset 0 0 0 1px rgba(85, 179, 168, 0.6); }
+.app-folder-dialog { background-color: #0F0C09; border: 1px solid #3A2A18; border-radius: 0; }
+.search-section-content, .list-search-result { border-radius: 0; }
+.search-provider-icon .list-search-provider-content .list-search-provider-details { text-transform: uppercase; }
+.workspace-thumbnail-indicator { border: 1px solid #E6B65C; border-radius: 0; }
+.workspace-thumbnail, .workspace-animation { border-radius: 0; }
+.window-caption { background-color: #0F0C09; color: #D9934A; border: 1px solid #3A2A18; border-radius: 0; text-transform: uppercase; letter-spacing: 1px; }
+.window-close { border-radius: 0; background-color: #2A1E12; color: #E6B65C; }
+
+/* window switcher (Alt+Tab) */
+.switcher-list { background-color: #0F0C09; border: 1px solid #3A2A18; border-radius: 0; }
+.switcher-list .item-box { border-radius: 0; }
+.switcher-list .item-box:selected { background-color: #2A1E12; box-shadow: inset 0 0 0 1px #6E4A26; }
+.switcher-list .item-box .label { text-transform: uppercase; letter-spacing: 1px; }
 
 /* lock screen: the painting, darkened; the clock as plain lettering */
-.unlock-dialog-clock { background-color: rgba(13, 11, 9, 0.78); border: 1px solid #3A2A18; border-radius: 0; padding: 16px 34px 14px; }
-.unlock-dialog-clock-time { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; font-weight: normal; color: #E6B65C; }
+.unlock-dialog-clock { background-color: rgba(13, 11, 9, 0.82); border: 1px solid #3A2A18; border-top: 3px solid #6E4A26; border-radius: 0; padding: 16px 34px 14px; }
+.unlock-dialog-clock-time { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; font-weight: normal; color: #E6B65C; text-shadow: 0 0 10px rgba(230, 182, 92, 0.5); }
 .unlock-dialog-clock-date { color: #55B3A8; text-transform: uppercase; }
-.unlock-dialog-clock-hint { color: #B07A40; }
+.unlock-dialog-clock-hint { color: #B07A40; text-transform: uppercase; letter-spacing: 1px; }
+.unlock-dialog .login-dialog-prompt-layout { background-color: rgba(15, 12, 9, 0.9); border: 1px solid #3A2A18; border-top: 3px solid #6E4A26; padding: 18px 22px 20px; }
+.unlock-dialog .user-widget-label { color: #E6B65C; text-transform: uppercase; letter-spacing: 1px; }
+.unlock-dialog .login-dialog-prompt-label { color: #8A6234; text-transform: uppercase; letter-spacing: 1px; }
 .unlock-dialog .login-dialog-prompt-entry, .unlock-dialog StPasswordEntry {
-  background-color: #0B0A08; border: 1px solid #3A2A18; border-radius: 2px; color: #D9934A; caret-color: #E6B65C;
+  background-color: #0B0907; border: 1px solid #4A3320; border-radius: 0; color: #E6B65C; caret-color: #E6B65C;
+  font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; padding: 6px 10px;
 }
 .unlock-dialog .notification, .unlock-dialog-notifications-container .notification {
   background-color: #100D0A; border: 1px solid rgba(211, 82, 60, 0.7); border-radius: 2px; color: #E8B0A0;
 }
+
+/* the console frame round the lock screen (drawn by the lock-screen extension) */
+.petrel-console-frame { margin: 44px 20px 20px 20px; border: 1px solid #4A3320; }
+.petrel-console-corner { width: 16px; height: 16px; border-color: #C98A45; border-style: solid; }
+.petrel-console-tl { margin: 43px 0 0 19px; border-width: 2px 0 0 2px; }
+.petrel-console-tr { margin: 43px 19px 0 0; border-width: 2px 2px 0 0; }
+.petrel-console-bl { margin: 0 0 19px 19px; border-width: 0 0 2px 2px; }
+.petrel-console-br { margin: 0 19px 19px 0; border-width: 0 2px 2px 0; }
+.petrel-console-row { spacing: 12px; background-color: rgba(10, 8, 7, 0.82); padding: 3px 9px; }
+.petrel-console-top { margin: 56px 38px 0 38px; }
+.petrel-console-bottom { margin: 0 38px 32px 38px; }
+.petrel-console-text { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; font-size: 11pt; letter-spacing: 1px; }
+.petrel-console-hi { color: #E6B65C; text-shadow: 0 0 6px rgba(230, 182, 92, 0.5); }
+.petrel-console-soft { color: #B07A40; }
+.petrel-console-dim { color: #6E4A26; }
+.petrel-console-alarm { color: #EE9A86; text-shadow: 0 0 6px rgba(238, 154, 134, 0.6); }
 CSS
 } > "$THEMES/$SHELL_THEME/gnome-shell/gnome-shell.css"
 rm -f -- "$THEMES/$SHELL_THEME/gnome-shell/emblem-amber.svg"
@@ -1167,7 +1258,7 @@ export const pad = n => String(n).padStart(2, '0');
 const SEG = {
     0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg', '-': 'g', ' ': '',
 };
-function segment(cr, x, y, w, h, t, s, slant) {
+function segment(cr, x, y, w, h, t, s, slant, glow = null) {
     // each segment is a long hexagon; the whole digit leans a little, like an old VFD
     const H = (x0, x1, yc) => [[x0 + t / 2, yc], [x0 + t, yc - t / 2], [x1 - t, yc - t / 2], [x1 - t / 2, yc], [x1 - t, yc + t / 2], [x0 + t, yc + t / 2]];
     const V = (xc, y0, y1) => [[xc, y0 + t / 2], [xc + t / 2, y0 + t], [xc + t / 2, y1 - t], [xc, y1 - t / 2], [xc - t / 2, y1 - t], [xc - t / 2, y0 + t]];
@@ -1187,6 +1278,16 @@ function segment(cr, x, y, w, h, t, s, slant) {
             cr.moveTo(X, py);
     });
     cr.closePath();
+    if (glow) {
+        // a soft halo round lit segments, like a backlit display
+        cr.setLineJoin(1);
+        for (const [lw, a] of [[t * 1.9, 0.07], [t * 1.1, 0.12]]) {
+            cr.setSourceRGBA(glow[0], glow[1], glow[2], a);
+            cr.setLineWidth(lw);
+            cr.strokePreserve();
+        }
+        src(cr, glow);
+    }
     cr.fill();
 }
 
@@ -1196,10 +1297,13 @@ export function drawSegments(cr, x, y, h, text, lit = P.lit, ghost = P.ghost) {
     let cx = x;
     for (const ch of String(text)) {
         if (ch === ':') {
-            src(cr, lit);
             for (const fy of [0.32, 0.72]) {
                 cr.newPath();
                 cr.rectangle(cx + (h - h * fy) * slant + t * 0.2, y + h * fy - t / 2, t, t);
+                cr.setSourceRGBA(lit[0], lit[1], lit[2], 0.12);
+                cr.setLineWidth(t * 1.1);
+                cr.strokePreserve();
+                src(cr, lit);
                 cr.fill();
             }
             cx += t * 1.4 + gap * 0.6;
@@ -1207,8 +1311,9 @@ export function drawSegments(cr, x, y, h, text, lit = P.lit, ghost = P.ghost) {
         }
         const on = SEG[ch] ?? '';
         for (const s of 'abcdefg') {
-            src(cr, on.includes(s) ? lit : ghost);
-            segment(cr, cx, y, w, h, t, s, slant);
+            const isLit = on.includes(s);
+            src(cr, isLit ? lit : ghost);
+            segment(cr, cx, y, w, h, t, s, slant, isLit ? lit : null);
         }
         cx += w + gap;
     }
@@ -1353,55 +1458,89 @@ export function drawSpark(cr, w, h, points, opts = {}) {
 }
 JS
   cat > "$D/crt.js" <<'JS'
-// PETREL display emulation (v7): a subtle old-display look over the whole screen.
-// Fine scan lines, a soft lift on bright pixels like phosphor, slightly gentler contrast and a
-// gentle vignette. Every step works on one pixel at a time (no blur, no curve), so pointer
-// positions stay exact and it costs little. Toggle: Super+Shift+D or the emblem's menu.
+// PETREL display emulation (v7.1): a subtle old-display look over the whole screen.
+// Fine scan lines, a soft lift on bright pixels like phosphor, a faint warm phosphor cast,
+// slightly gentler contrast and a gentle vignette. Every step works on one pixel at a time
+// (no blur, no curve), so pointer positions stay exact and it costs little.
+// Toggle: Super+Shift+D or the emblem's menu.
+//
+// GNOME 45-50 draw it with Shell.GLSLEffect; GNOME 51 removed that, so there it is a
+// Clutter.ShaderEffect with a Cogl snippet. Nothing here runs when the module loads: if neither
+// way works, createCrtEffect() returns null and the rest of the top bar carries on without it.
+import Clutter from 'gi://Clutter';
 import Cogl from 'gi://Cogl';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 
-const DECLARATIONS = `
-uniform float strength;
-`;
+const DECLARATIONS = '';
 const CODE = `
 vec3 c = cogl_color_out.rgb;
-vec3 o = c;
 // gentler contrast: lift the blacks a touch, bring the whites down a touch
 c = c * 0.93 + vec3(0.014, 0.011, 0.008);
-// phosphor: bright pixels bloom very slightly
-c += pow(max(c - vec3(0.62), vec3(0.0)), vec3(2.0)) * 0.45;
+// phosphor: bright pixels bloom very slightly, with a faint warm cast
+c += pow(max(c - vec3(0.60), vec3(0.0)), vec3(2.0)) * vec3(0.52, 0.46, 0.36);
 // fine scan lines: one row in three a little darker
 float row = mod(floor(gl_FragCoord.y), 3.0);
-c *= (row < 0.5) ? 0.9 : 1.0;
+c *= (row < 0.5) ? 0.88 : 1.0;
 // gentle vignette towards the corners
 vec2 p = cogl_tex_coord_in[0].xy - vec2(0.5);
-c *= 1.0 - dot(p, p) * 0.28;
-cogl_color_out.rgb = mix(o, clamp(c, 0.0, 1.0), strength);
+c *= 1.0 - dot(p, p) * 0.30;
+cogl_color_out.rgb = clamp(c, 0.0, 1.0);
 `;
 
-export const CrtEffect = GObject.registerClass(
-class PetrelCrtEffect extends Shell.GLSLEffect {
-    _init(params) {
-        super._init(params);
-        this._strengthLoc = this.get_uniform_location('strength');
-        this.setStrength(1.0);
-    }
+function fragmentHook() {
+    return Cogl?.SnippetHook?.FRAGMENT ?? Shell?.SnippetHook?.FRAGMENT;
+}
 
-    vfunc_build_pipeline() {
-        // GNOME 48+ takes Cogl's hook names; earlier versions had them on Shell
-        const hook = Cogl?.SnippetHook?.FRAGMENT ?? Shell.SnippetHook.FRAGMENT;
-        this.add_glsl_snippet(hook, DECLARATIONS, CODE, false);
-    }
+let GlslClass = null;
+let ShaderClass = null;
 
-    setStrength(v) {
-        this.set_uniform_float(this._strengthLoc, 1, [v]);
-        this.queue_repaint();
+function viaGlslEffect() {
+    if (!Shell.GLSLEffect)
+        return null;
+    GlslClass ??= GObject.registerClass(
+        class PetrelCrtEffect extends Shell.GLSLEffect {
+            vfunc_build_pipeline() {
+                this.add_glsl_snippet(fragmentHook(), DECLARATIONS, CODE, false);
+            }
+        });
+    return new GlslClass();
+}
+
+function viaShaderEffect() {
+    if (!Clutter.ShaderEffect || !Cogl?.Snippet)
+        return null;
+    try {
+        ShaderClass ??= GObject.registerClass(
+            class PetrelCrtShader extends Clutter.ShaderEffect {
+                vfunc_get_static_snippet() {
+                    return Cogl.Snippet.new(fragmentHook(), DECLARATIONS, CODE);
+                }
+            });
+        return new ShaderClass();
+    } catch (e) {
+        console.warn(`Petrel: shader effect subclass: ${e}`);
     }
-});
+    // last try: the ready-made constructor that takes a snippet
+    const snippet = Cogl.Snippet.new(fragmentHook(), DECLARATIONS, CODE);
+    return Clutter.ShaderEffect.new_with_snippet(snippet);
+}
+
+export function createCrtEffect() {
+    for (const make of [viaGlslEffect, viaShaderEffect]) {
+        try {
+            const effect = make();
+            if (effect)
+                return effect;
+        } catch (e) {
+            console.warn(`Petrel: display emulation: ${e}`);
+        }
+    }
+    return null;
+}
 JS
   cat > "$D/extension.js" <<'JS'
-// PETREL instruments (v7): console readouts across the left of the top bar (CPU, memory, battery,
+// PETREL instruments (v7.1): console readouts across the left of the top bar (CPU, memory, battery,
 // network, silver in CAD per ounce, what's playing), each with a dropdown laid out like an equipment
 // readout; a red CHECK lamp when something needs attention; a seven-segment clock in the middle with a
 // 24-hour sun dial, moon, uptime and a stopwatch in its dropdown; notifications in a small LOG cell on
@@ -1420,7 +1559,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {sunTimes} from './dial.js';
 import {parseTop, parseMeminfo, parseNetDev, cmpVersion, annunciators, masterLevel, fmtDuration, moonInfo, detectOperations} from './data.js';
 import {drawSegments, segmentsWidth, drawSunDial, drawSpark, pad} from './draw.js';
-import {CrtEffect} from './crt.js';
+import {createCrtEffect} from './crt.js';
 
 const DEFAULTS = {
     latitude: 49.28, longitude: -123.12,   // for sunrise and sunset
@@ -1518,17 +1657,21 @@ export default class PetrelInstruments extends Extension {
         // GNOME's workspace dots: the emblem's menu opens the overview instead (Super does too)
         this._activities = Main.panel.statusArea?.activities?.container ?? null;
         this._activities?.hide();
-        this._buildMark();
-        this._buildReadouts();
-        this._buildLamp();
-        this._buildClock();
-        this._takeOverDateMenu();
-        this._setupCrt();
+        // each part is built on its own, so one that fails can't leave the bar empty
+        for (const [name, step] of [['emblem', () => this._buildMark()], ['readouts', () => this._buildReadouts()],
+            ['check lamp', () => this._buildLamp()], ['clock', () => this._buildClock()],
+            ['date menu', () => this._takeOverDateMenu()], ['display emulation', () => this._setupCrt()]]) {
+            try {
+                step();
+            } catch (e) {
+                console.error(`Petrel: ${name} failed: ${e}\n${e.stack ?? ''}`);
+            }
+        }
 
         try {
             // GNOME 47+ reaches the backend through the stage; older versions through Clutter
-            const backend = global.stage?.context?.get_backend?.() ?? global.stage?.get_context?.()?.get_backend?.() ??
-                Clutter.get_default_backend();
+            const backend = global.backend ?? global.stage?.context?.get_backend?.() ?? global.stage?.get_context?.()?.get_backend?.() ??
+                Clutter.get_default_backend?.();
             this._keymap = backend.get_default_seat().get_keymap();
             this._capsId = this._keymap.connect('state-changed', () => this._readCaps());
             this._readCaps();
@@ -1660,10 +1803,11 @@ export default class PetrelInstruments extends Extension {
         const file = GLib.build_filenamev([this.path, 'mark.svg']);
         this._mark = new PanelMenu.Button(0.0, 'PETREL', false);
         this._mark.add_style_class_name('petrel-mark');
+        const markBox = new St.BoxLayout({y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-mark-box'});
         if (exists(file))
-            this._mark.add_child(new St.Icon({gicon: Gio.icon_new_for_string(file), icon_size: 16}));
-        else
-            this._mark.add_child(new St.Label({text: 'PETREL', y_align: Clutter.ActorAlign.CENTER}));
+            markBox.add_child(new St.Icon({gicon: Gio.icon_new_for_string(file), icon_size: 16, y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-mark-icon'}));
+        markBox.add_child(new St.Label({text: 'PETREL', y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-mark-label'}));
+        this._mark.add_child(markBox);
         const m = this._mark.menu;
         this._head(m, 'PETREL-4');
         this._action(m, 'Overview', () => Main.overview.toggle());
@@ -1795,7 +1939,7 @@ export default class PetrelInstruments extends Extension {
     _buildLamp() {
         this._lamp = new PanelMenu.Button(0.0, 'Petrel warning lamp', false);
         this._lamp.add_style_class_name('petrel-lamp');
-        const box = new St.BoxLayout({y_align: Clutter.ActorAlign.CENTER});
+        const box = new St.BoxLayout({y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-lamp-box'});
         const tag = new St.Label({text: 'CHECK', y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-tag'});
         this._lampCount = new St.Label({text: '1', y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-value'});
         box.add_child(tag);
@@ -2109,8 +2253,9 @@ export default class PetrelInstruments extends Extension {
             this._crtHint.label.text = held && this._crtOn ? 'Super + Shift + D · paused for this window' : 'Super + Shift + D';
         if (want && !this._crt) {
             try {
-                this._crt = new CrtEffect();
-                Main.uiGroup.add_effect_with_name('petrel-crt', this._crt);
+                this._crt = createCrtEffect();
+                if (this._crt)
+                    Main.uiGroup.add_effect_with_name('petrel-crt', this._crt);
             } catch (e) {
                 console.warn(`Petrel: display emulation unavailable: ${e}`);
                 this._crt = null;
@@ -2709,13 +2854,38 @@ if (( WANT_LOCK_ART )); then
 }
 JSON
   cat > "$EXT_DIR/$LOCK_UUID/extension.js" <<'JS'
-// PETREL lock screen (v7): shows the painting, darkened, behind the lock-screen clock in place of
-// GNOME's blurred wallpaper. Part of bureau-theme.sh.
-// It only adds a picture under the clock and prompt; unlocking works exactly as before.
+// PETREL lock screen (v7.1): shows the painting, darkened, behind the lock-screen clock in place of
+// GNOME's blurred wallpaper, inside a console frame (a thin rule with bracketed corners, the unit
+// and host along the top, a red LOCKED status at the bottom). Part of bureau-theme.sh.
+// It only adds a picture and lettering under the clock and prompt; unlocking works exactly as before.
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+
+function label(text, cls) {
+    return new St.Label({text, style_class: `petrel-console-text ${cls}`});
+}
+
+// the console frame: rule, corners, top and bottom lines
+function consoleFrame(parent) {
+    const A = Clutter.ActorAlign;
+    parent.add_child(new St.Widget({x_expand: true, y_expand: true, style_class: 'petrel-console-frame'}));
+    for (const [k, xa, ya] of [['tl', A.START, A.START], ['tr', A.END, A.START], ['bl', A.START, A.END], ['br', A.END, A.END]])
+        parent.add_child(new St.Widget({x_expand: true, y_expand: true, x_align: xa, y_align: ya, style_class: `petrel-console-corner petrel-console-${k}`}));
+    const row = (xa, ya, cls, parts) => {
+        const box = new St.BoxLayout({x_expand: true, y_expand: true, x_align: xa, y_align: ya, style_class: `petrel-console-row ${cls}`});
+        for (const [t, c] of parts)
+            box.add_child(label(t, c));
+        parent.add_child(box);
+    };
+    row(A.START, A.START, 'petrel-console-top', [['PETREL-4', 'petrel-console-hi'], ['OPERATOR TERMINAL', 'petrel-console-soft']]);
+    row(A.END, A.START, 'petrel-console-top', [['CONSOLE 01', 'petrel-console-dim'], ['HOST', 'petrel-console-dim'],
+        [GLib.get_host_name().toUpperCase(), 'petrel-console-soft']]);
+    row(A.START, A.END, 'petrel-console-bottom', [['■', 'petrel-console-alarm'], ['STATUS', 'petrel-console-dim'],
+        ['TERMINAL LOCKED · ENTER KEY TO RESUME', 'petrel-console-soft']]);
+}
 
 export default class PetrelLock extends Extension {
     enable() {
@@ -2767,8 +2937,14 @@ export default class PetrelLock extends Extension {
         // Same coordinates as GNOME's own lock backgrounds; added last, so it sits above them and below the clock
         this._overlay = new St.Widget({
             reactive: false, x: m.x, y: m.y, width: m.width, height: m.height,
+            layout_manager: new Clutter.BinLayout(),
             style: `background-image: url("file://${this._file}"); background-size: cover; background-position: center;`,
         });
+        try {
+            consoleFrame(this._overlay);
+        } catch (e) {
+            console.warn(`Petrel lock: frame: ${e}`);
+        }
         this._overlay.connect('destroy', () => {
             this._overlay = null;
         });
@@ -2795,7 +2971,7 @@ export default class PetrelLock extends Extension {
 }
 JS
   ext_list add "$LOCK_UUID"
-  ok "Lock screen: the painting, darkened, with a plain clock"
+  ok "Lock screen: the painting, darkened, in a console frame, with a plain clock"
 else
   ext_list remove "$LOCK_UUID"
 fi
@@ -13376,6 +13552,36 @@ PY
 else
   ok "VS Code not installed - skipped"
 fi
+
+# ----------------------------------------------------------------------------- check-up
+step "11. Check-up"
+mkdir -p "$HOME/.local/bin"
+cat > "$HOME/.local/bin/petrel-doctor" <<'SH'
+#!/usr/bin/env bash
+# PETREL check-up (bureau-theme.sh v7.1): what GNOME makes of the theme's parts.
+# Run it any time something is missing and send the output along.
+echo "GNOME Shell: $(gnome-shell --version 2>/dev/null || echo '?') · session: ${XDG_SESSION_TYPE:-?}"
+echo "User extensions switched off: $(gsettings get org.gnome.shell disable-user-extensions 2>/dev/null)"
+echo "Enabled list: $(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)"
+for u in petrel-instruments@kell.local petrel-lock@kell.local user-theme@gnome-shell-extensions.gcampax.github.com; do
+  st="$(gnome-extensions info "$u" 2>/dev/null | sed -n 's/^ *State: *//p' | head -n1)"
+  printf '  %-58s %s
+' "$u" "${st:-not loaded yet - log out and back in}"
+done
+echo "Recent GNOME Shell messages about it:"
+{ journalctl --user -b --no-pager -o cat 2>/dev/null; journalctl -b --no-pager -o cat _COMM=gnome-shell 2>/dev/null; }   | grep -iE "petrel|kell\.local" | awk '!seen[$0]++' | tail -n 25
+SH
+chmod +x "$HOME/.local/bin/petrel-doctor"
+if command -v gnome-extensions >/dev/null; then
+  STATE="$(gnome-extensions info "$INSTR_UUID" 2>/dev/null | sed -n 's/^ *State: *//p' | head -n1 || true)"
+  case "$STATE" in
+    ACTIVE|ENABLED) ok "Top bar instruments are running (log out and back in to load this version's code)" ;;
+    ERROR|OUT_OF_DATE) warn "GNOME reports the top bar instruments as $STATE. Log out and back in; if the bar is still bare, run petrel-doctor and send the output." ;;
+    "") ok "Top bar instruments installed; GNOME loads them when you log out and back in" ;;
+    *) ok "Top bar instruments installed ($STATE); log out and back in to load them" ;;
+  esac
+fi
+ok "petrel-doctor installed: run it if anything is missing after logging back in"
 
 # ----------------------------------------------------------------------------- done
 step "Done"
