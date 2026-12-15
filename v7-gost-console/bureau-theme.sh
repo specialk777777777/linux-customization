@@ -1547,7 +1547,7 @@ export function createCrtEffect() {
 }
 JS
   cat > "$D/extension.js" <<'JS'
-// PETREL instruments (v7.1): console readouts across the left of the top bar (CPU, memory, battery,
+// PETREL instruments (v7.3): console readouts across the left of the top bar (CPU, memory, battery,
 // network, silver in CAD per ounce, what's playing), each with a dropdown laid out like an equipment
 // readout; a red CHECK lamp when something needs attention; a seven-segment clock in the middle with a
 // 24-hour sun dial, moon, uptime and a stopwatch in its dropdown; notifications in a small LOG cell on
@@ -1770,12 +1770,9 @@ export default class PetrelInstruments extends Extension {
         // NAME . . . . . . . . VALUE
         const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false, style_class: 'petrel-row'});
         const k = new St.Label({text: en, style_class: 'petrel-row-key', y_align: Clutter.ActorAlign.CENTER});
-        const dots = new St.Label({text: ' ' + '. '.repeat(60), x_expand: true, style_class: 'petrel-row-dots', y_align: Clutter.ActorAlign.CENTER});
-        dots.natural_width = 24;
-        dots.clip_to_allocation = true;
-        try {
-            dots.clutter_text.ellipsize = 0;   // Pango.EllipsizeMode.NONE: show as many dots as fit
-        } catch (e) { /* older Clutter */ }
+        // the leader is a plain label that is cut off with the usual ellipsis when space runs out;
+        // (v7.1 forced its natural width below its minimum, which GNOME 51's layout aborts on)
+        const dots = new St.Label({text: ' ' + '. '.repeat(24), x_expand: true, style_class: 'petrel-row-dots', y_align: Clutter.ActorAlign.CENTER});
         const v = new St.Label({text: '--', style_class: 'petrel-row-value', y_align: Clutter.ActorAlign.CENTER});
         item.add_child(k);
         item.add_child(dots);

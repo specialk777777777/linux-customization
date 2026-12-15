@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.2 — see [v7.2](#v72) and [v7.1](#v71) below._
+_Current: v7.3 — fixes the crash when a top-bar menu is opened on GNOME 51 (see [v7.2](#v72) and [v7.1](#v71) for the rest)._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -52,6 +52,10 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.3
+
+- **The real crash.** Opening any top-bar dropdown aborted GNOME Shell 51 inside its layout code. The dotted leader in each `NAME . . . VALUE` row was given a natural width smaller than its minimum width, which older GNOME tolerated and GNOME 51 does not. The leader is now a plain label that's cut off normally when space runs out.
 
 ## v7.2
 
