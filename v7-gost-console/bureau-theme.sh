@@ -277,6 +277,13 @@ if [[ "$MODE" == undo ]]; then
   remove_dir "$EXT_DIR/$DISPLAY_UUID"
   remove_dir "$EXT_DIR/$INSTR_UUID"
   rm -f -- "$HOME/.local/bin/petrel-doctor"
+  # launchers of your own apps that were pointed at a PETREL icon: put the originals back
+  for f in "$HOME"/.local/share/applications/*.desktop; do
+    [[ -f "$f" ]] && grep -q '^X-Petrel-Icon=true' "$f" || continue
+    orig="$HOME/.local/share/petrel/launcher-originals/$(basename "$f")"
+    if [[ -f "$orig" ]]; then mv -f -- "$orig" "$f"; else rm -f -- "$f"; fi
+  done
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
   remove_dir "$EXT_DIR/$CLOCK_UUID"
   remove_dir "$EXT_DIR/$DIAL_UUID"
   remove_dir "$EXT_DIR/$LOCK_UUID"
@@ -558,7 +565,7 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
   echo "stage { font-family: \"$GOST_FAMILY\", sans-serif; }"
   cat <<'CSS'
 /* the top bar: a console strip - every readout in its own small lit window */
-#panel { background-color: #0A0807; border-bottom: 1px solid #3A2A18; box-shadow: 0 1px 0 #0D0B09, 0 2px 0 #1E160E; height: 34px; }
+#panel { background-color: #0A0807; border-bottom: 1px solid #3A2A18; box-shadow: 0 2px 0 #1E160E; height: 34px; }
 #panel:overview { background-color: #0D0B09; }
 #panel .panel-button {
   color: #D9934A; border: none; border-radius: 2px; margin: 3px 1px; padding: 0 8px;
@@ -602,7 +609,7 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
 .popup-menu-content, .quick-settings, .calendar, .datemenu-popover {
   background-color: #0F0C09; border: 1px solid #4A3320; border-radius: 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); color: #D9934A;
 }
-.popup-menu-content { padding: 6px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6), inset 0 0 0 1px #0F0C09, inset 0 0 0 2px #2A1E12; }
+.popup-menu-content { padding: 6px 0; }
 .popup-menu-item { color: #D9934A; border-radius: 0; }
 .popup-sub-menu { background-color: #0B0907; border-top: 1px solid #2A1E12; border-bottom: 1px solid #2A1E12; }
 .popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:selected { background-color: rgba(217, 147, 74, 0.10); color: #E6B65C; }
@@ -2206,9 +2213,14 @@ export default class PetrelInstruments extends Extension {
 
     // ------------------------------------------------------------ display emulation
     _setupCrt() {
-        this._crtOn = this._settings ? this._settings.get_boolean('crt-enabled') : true;
+        // GNOME 51 has no Shell.GLSLEffect; the newer shader path there starts switched off at every
+        // login and is only remembered for the session, so if it ever misbehaves a log-out clears it
+        this._crtSessionOnly = !Shell.GLSLEffect;
+        this._crtOn = this._crtSessionOnly ? false : (this._settings ? this._settings.get_boolean('crt-enabled') : true);
         if (this._settings) {
             this._crtId = this._settings.connect('changed::crt-enabled', () => {
+                if (this._crtSessionOnly)
+                    return;
                 this._crtOn = this._settings.get_boolean('crt-enabled');
                 this._applyCrt();
             });
@@ -2226,7 +2238,7 @@ export default class PetrelInstruments extends Extension {
     }
 
     _setCrt(on) {
-        if (this._settings)
+        if (this._settings && !this._crtSessionOnly)
             this._settings.set_boolean('crt-enabled', on);   // the changed signal does the rest
         else {
             this._crtOn = on;
@@ -2251,19 +2263,23 @@ export default class PetrelInstruments extends Extension {
         this._crtSwitch?.setToggleState(this._crtOn);
         if (this._crtHint)
             this._crtHint.label.text = held && this._crtOn ? 'Super + Shift + D · paused for this window' : 'Super + Shift + D';
-        if (want && !this._crt) {
+        // the effect is made once, the first time it's wanted, and then only switched on and off:
+        // making and dropping shader effects as focus moves between windows is what to avoid
+        if (want && !this._crt && !this._crtFailed) {
             try {
                 this._crt = createCrtEffect();
                 if (this._crt)
                     Main.uiGroup.add_effect_with_name('petrel-crt', this._crt);
+                else
+                    this._crtFailed = true;
             } catch (e) {
                 console.warn(`Petrel: display emulation unavailable: ${e}`);
                 this._crt = null;
+                this._crtFailed = true;
             }
-        } else if (!want && this._crt) {
-            Main.uiGroup.remove_effect(this._crt);
-            this._crt = null;
         }
+        if (this._crt && this._crt.enabled !== want)
+            this._crt.enabled = want;
     }
 
     _teardownCrt() {
@@ -3033,6 +3049,10 @@ G = {
  'GIMP': 'M14 38l18-18 4 4-18 18H14z M30 14l4-4 4 4-4 4',
  'Inkscape': 'M8 36c8-2 12-12 16-20 4 8 8 18 16 20 M24 10v6 M20 16h8',
  'Blender': 'M28 16a10 10 0 1 0 0.01 0 M28 22a4 4 0 1 0 0.01 0 M18 24L8 16 M20 32H6',
+ # a three-tube broadcast camera: body, viewfinder, lens hood, the three pickup tubes inside
+ 'Tubecam': 'M6 17h26v18H6z M10 17v-5h12v5 M32 21l9-5v20l-9-5 M6 39h26 F:M10 24h4v4h-4z M17 24h4v4h-4z M24 24h4v4h-4z',
+ # a relief panel: a framed plate with a raised form drawn as contour lines
+ 'Relief Studio': 'M8 8h32v32H8z M12 34c3-9 7-15 12-15s9 6 12 15 M17 34c2-6 4-9 7-9s5 3 7 9 M22 34c1-3 1-4 2-4s1 1 2 4',
 }
 
 
@@ -3141,6 +3161,8 @@ NAMES = {
     'GIMP': ['gimp', 'org.gimp.GIMP'],
     'Inkscape': ['org.inkscape.Inkscape', 'inkscape'],
     'Blender': ['blender', 'org.blender.Blender'],
+    'Tubecam': ['tubecam', 'Tubecam', 'petrel-tubecam'],
+    'Relief Studio': ['relief-studio', 'reliefstudio', 'relief_studio', 'ReliefStudio', 'petrel-relief-studio'],
 }
 # Installed apps are matched by their .desktop file name; the icon is also written under
 # whatever icon name that app actually asks for (RPM and Flatpak names differ).
@@ -3157,7 +3179,11 @@ DISCOVER = {
     'Music': r'org\.gnome\.Music|[Rr]hythmbox', 'Videos': r'Showtime|Totem', 'Writer': r'libreoffice.*writer',
     'Calc': r'libreoffice.*calc', 'Impress': r'libreoffice.*impress', 'GIMP': r'gimp|GIMP', 'Inkscape': r'[Ii]nkscape',
     'Blender': r'[Bb]lender',
+    'Tubecam': r'(?i)tube.?cam', 'Relief Studio': r'(?i)relief.?studio',
 }
+# your own apps: also matched by their Name=, and if they point at a picture file instead of an
+# icon name, a copy of their launcher is made in ~/.local/share/applications that asks for ours
+OWN_APPS = {'Tubecam': 'petrel-tubecam', 'Relief Studio': 'petrel-relief-studio'}
 
 PLACES = {
     'folder': folder(), 'folder-documents': folder('M22 26h14 M22 31h14 M22 36h9'),
@@ -3238,28 +3264,56 @@ def discover(home):
     import glob, re
     dirs = ['/usr/share/applications', '/usr/local/share/applications', os.path.join(home, '.local/share/applications'),
             '/var/lib/flatpak/exports/share/applications', os.path.join(home, '.local/share/flatpak/exports/share/applications')]
-    found = {}
+    found, overrides = {}, []
     for d in dirs:
         for f in glob.glob(os.path.join(d, '*.desktop')):
             base = os.path.basename(f)[:-8]
+            try:
+                text = open(f, encoding='utf-8', errors='ignore').read()
+            except OSError:
+                continue
+            icon = next((l.strip()[5:] for l in text.splitlines() if l.startswith('Icon=')), '')
+            name = next((l.strip()[5:] for l in text.splitlines() if l.startswith('Name=')), '')
             for key, pat in DISCOVER.items():
-                if re.search(pat, base):
-                    try:
-                        for line in open(f, encoding='utf-8', errors='ignore'):
-                            if line.startswith('Icon='):
-                                icon = line.strip()[5:]
-                                if icon and '/' not in icon:
-                                    found.setdefault(key, set()).add(icon)
-                                break
-                    except OSError:
-                        pass
-    return found
+                hit = re.search(pat, base) or (key in OWN_APPS and re.search(pat, name))
+                if not hit:
+                    continue
+                if icon and '/' not in icon:
+                    found.setdefault(key, set()).add(icon)
+                elif key in OWN_APPS and 'X-Petrel-Icon=' not in text:
+                    overrides.append((f, key))
+    return found, overrides
+
+def override_launcher(home, path, key):
+    """Point one of your own launchers at our icon. The original is kept for --undo."""
+    import shutil
+    user_apps = os.path.join(home, '.local/share/applications')
+    keep = os.path.join(home, '.local/share/petrel/launcher-originals')
+    os.makedirs(user_apps, exist_ok=True)
+    dest = os.path.join(user_apps, os.path.basename(path))
+    if os.path.abspath(path) == os.path.abspath(dest):
+        os.makedirs(keep, exist_ok=True)
+        shutil.copy2(path, os.path.join(keep, os.path.basename(path)))
+    lines, done = [], False
+    for line in open(path, encoding='utf-8', errors='ignore').read().splitlines():
+        if line.startswith('Icon=') and not done:
+            line, done = 'Icon=' + OWN_APPS[key], True
+        lines.append(line)
+    if not done:
+        i = next((n + 1 for n, l in enumerate(lines) if l.strip() == '[Desktop Entry]'), len(lines))
+        lines.insert(i, 'Icon=' + OWN_APPS[key])
+    i = next((n + 1 for n, l in enumerate(lines) if l.strip() == '[Desktop Entry]'), len(lines))
+    lines.insert(i, 'X-Petrel-Icon=true')
+    with open(dest, 'w', encoding='utf-8') as f:
+        f.write('\n'.join(lines) + '\n')
+    return dest
 
 if __name__ == '__main__':
     out = sys.argv[1]
     apps = os.path.join(out, 'scalable', 'apps')
     os.makedirs(apps, exist_ok=True)
-    extra = discover(os.path.expanduser('~'))
+    home = os.path.expanduser('~')
+    extra, overrides = discover(home)
     for key, names in NAMES.items():
         art = tile(G[key])
         for n in sorted(set(names) | extra.get(key, set())):
@@ -3273,10 +3327,17 @@ if __name__ == '__main__':
                 f.write(svgtext)
     with open(os.path.join(out, 'index.theme'), 'w') as f:
         f.write(INDEX)
+    for path, key in overrides:
+        try:
+            dest = override_launcher(home, path, key)
+            print(f'    {key} launcher now asks for the PETREL icon ({dest})')
+        except OSError as e:
+            print(f'    could not point the {key} launcher at its icon: {e}')
 PY
   command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -f -t -q "$ICON_DIR" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface icon-theme 'Petrel'
-  ok "Petrel lit display icons on: 40 apps, file types by their code, folders (anything else keeps its normal icon)"
+  update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+  ok "Petrel lit display icons on: 42 apps (Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
 else
   gsettings reset org.gnome.desktop.interface icon-theme
 fi
@@ -13565,11 +13626,16 @@ echo "User extensions switched off: $(gsettings get org.gnome.shell disable-user
 echo "Enabled list: $(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)"
 for u in petrel-instruments@kell.local petrel-lock@kell.local user-theme@gnome-shell-extensions.gcampax.github.com; do
   st="$(gnome-extensions info "$u" 2>/dev/null | sed -n 's/^ *State: *//p' | head -n1)"
-  printf '  %-58s %s
-' "$u" "${st:-not loaded yet - log out and back in}"
+  printf '  %-58s %s\n' "$u" "${st:-not loaded yet - log out and back in}"
 done
 echo "Recent GNOME Shell messages about it:"
-{ journalctl --user -b --no-pager -o cat 2>/dev/null; journalctl -b --no-pager -o cat _COMM=gnome-shell 2>/dev/null; }   | grep -iE "petrel|kell\.local" | awk '!seen[$0]++' | tail -n 25
+{ journalctl --user -b --no-pager -o cat 2>/dev/null; journalctl -b --no-pager -o cat _COMM=gnome-shell 2>/dev/null; } \
+  | grep -iE "petrel|kell\.local" | awk '!seen[$0]++' | tail -n 25
+echo "Last GNOME Shell crash, if any:"
+if command -v coredumpctl >/dev/null; then
+  crash="$(coredumpctl --no-pager -1 info /usr/bin/gnome-shell 2>/dev/null | grep -E "Timestamp|Signal|^ +#[0-9]+ .*(st_|clutter_|cogl_|meta_|gjs|cairo|libst|libmutter)" | head -n 25)"
+  if [[ -n "$crash" ]]; then echo "$crash"; else echo "  none recorded"; fi
+fi
 SH
 chmod +x "$HOME/.local/bin/petrel-doctor"
 if command -v gnome-extensions >/dev/null; then
