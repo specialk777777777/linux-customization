@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.5 — see the notes for each version below._
+_Current: v7.6 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -21,6 +21,7 @@ Everything else is as in v6: warm black, muted orange, amber for focus, turquois
 | ![login](previews/mockup-login.jpg) | ![icons](previews/icons.jpg) |
 | ![start page](previews/firefox-start-page.jpg) | ![lock](previews/mockup-lock.jpg) |
 | ![cursors](previews/cursors.png) | ![power-down](previews/power-down.jpg) |
+| ![more icons](previews/icons-more.png) | |
 
 All previews use the real slanted GOST. The emulation layer is on in the desktop previews. The boot frames, icons, start page, dial and clock digits come from the scripts' own code. The top bar and dropdown frames and the login and lock screens (`mockup-*.jpg`) are mock-ups of the intended look.
 
@@ -53,6 +54,13 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.6
+
+- **44 more icons** (86 apps in all), in the same lit-window style:
+  - **GNOME Web** (Epiphany).
+  - **ArtCraft Launcher and all 13 Craft apps:** PhotoCraft, VectorCraft, FilmCraft, LightCraft, PdfCraft, EffectCraft, DesignCraft, FigCraft, WordCraft, SoundCraft, DeckCraft, CADCraft, GridCraft. They're written under their `ai.storyteller.<app>` icon names. AppImage launchers that point at a picture file get a copy pointed at the PETREL icon, just like Tubecam and Relief Studio. If the ArtCraft launcher rewrites a launcher when it updates an app, re-run the script.
+  - **Other apps:** Thunderbird, Krita, darktable/RawTherapee, Kdenlive/Shotcut, OBS, Audacity, FreeCAD, Plasticity, PrusaSlicer/OrcaSlicer/Bambu Studio/Cura, HandBrake, Signal, Discord, Spotify, Telegram, KeePassXC/Bitwarden/Secrets, Proton VPN/Mullvad, Proton Mail, Flatseal, Gear Lever, Warehouse, Document Scanner, Firewall, Obsidian, qBittorrent/Transmission, LibreOffice Draw and Start Center, Tour, Problem Reporting, Pinta, Upscayl.
 
 ## v7.5
 
