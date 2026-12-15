@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-firefox.sh  (v7, PETREL)  -  Firefox styling to match bureau-theme.sh (v7)
+#  bureau-firefox.sh  (v7.4, PETREL)  -  Firefox styling to match bureau-theme.sh (v7)
 #
 #  Dark only and soft: warm black, muted orange, slanted GOST lettering throughout, web
 #  addresses in the fixed-width GOST and turquoise, the open tab marked with an amber line,
 #  warning bars in red. Pages that don't pick their own fonts are shown in GOST too.
-#  Start page, as a console: a framed screen with bracketed corners, seven-segment clock,
-#  the date, a search line (/ to jump to it) and three labelled banks of bookmarks; keys
-#  1-9 and A-C open them. Edit the list at the top of ~/.local/share/petrel/start.html.
+#  Start page, as a console: just a search line on a framed screen with bracketed corners.
+#  Type words to search, or an address to go there. The search address is at the top of
+#  ~/.local/share/petrel/start.html.
 #  It opens when Firefox starts and with the Home button.
 #
 #  How: Firefox's own customisation files in your profile (no add-on, nothing to sign):
@@ -146,42 +146,21 @@ if (( START_PAGE )); then
 <meta charset="utf-8">
 <title>PETREL · START</title>
 <meta name="color-scheme" content="dark">
-<!-- PETREL start page (bureau-firefox.sh v7). Edit the bookmarks and the search address below;
-     re-running the script rewrites this file, so keep a copy of your changes. -->
+<!-- PETREL start page (bureau-firefox.sh v7.4): one search line on a console screen.
+     Change the search address below; re-running the script rewrites this file. -->
 <script>
 const SEARCH_URL = 'https://duckduckgo.com/?q=';
-const COLUMNS = [
-  {en: 'WORK', links: [
-    {name: 'GitHub', url: 'https://github.com/'},
-    {name: 'MDN', url: 'https://developer.mozilla.org/'},
-    {name: 'Can I use', url: 'https://caniuse.com/'},
-    {name: 'Fedora Docs', url: 'https://docs.fedoraproject.org/'},
-  ]},
-  {en: 'MAKE', links: [
-    {name: 'Rhino Forum', url: 'https://discourse.mcneel.com/'},
-    {name: 'Rio Grande', url: 'https://www.riogrande.com/'},
-    {name: 'Are.na', url: 'https://www.are.na/'},
-    {name: 'Ganoksin', url: 'https://www.ganoksin.com/'},
-  ]},
-  {en: 'LEISURE', links: [
-    {name: 'YouTube', url: 'https://www.youtube.com/'},
-    {name: 'Wikipedia', url: 'https://en.wikipedia.org/'},
-    {name: 'Weather', url: 'https://weather.gc.ca/'},
-    {name: 'Archive', url: 'https://archive.org/'},
-  ]},
-];
 </script>
 <style>
   :root {
-    --ink: #D9934A; --soft: #B07A40; --dim: #6E4A26; --rule: #3A2A18; --faint: #2E2215; --hi: #E6B65C; --tur: #55B3A8; --red: #D3523C;
+    --bg: #0D0B09; --ink: #D9934A; --soft: #B07A40; --dim: #6E4A26; --rule: #3A2A18; --faint: #2E2215; --hi: #E6B65C; --tur: #55B3A8; --red: #D3523C;
     --gost: "Petrel GOST", "OpenGost Type B TT", "OpenGost Type B", "IBM Plex Sans", sans-serif;
     --mono: "Petrel GOST Mono", "IBM Plex Mono", monospace;
   }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; margin: 0; background: #0D0B09; }
-  body { color: var(--ink); font-family: var(--gost); display: grid; place-items: center; overflow: auto; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--gost); }
+  body { display: grid; place-items: center; }
   /* the screen: a thin rule with bracketed corners */
-  .screen { width: min(1000px, 92vw); padding: 30px 36px 26px; border: 1px solid var(--rule);
+  .screen { width: min(760px, 88vw); padding: 22px 30px 20px; border: 1px solid var(--rule);
     background:
       linear-gradient(var(--soft), var(--soft)) left -1px top -1px / 16px 2px no-repeat,
       linear-gradient(var(--soft), var(--soft)) left -1px top -1px / 2px 16px no-repeat,
@@ -191,141 +170,49 @@ const COLUMNS = [
       linear-gradient(var(--soft), var(--soft)) left -1px bottom -1px / 2px 16px no-repeat,
       linear-gradient(var(--soft), var(--soft)) right -1px bottom -1px / 16px 2px no-repeat,
       linear-gradient(var(--soft), var(--soft)) right -1px bottom -1px / 2px 16px no-repeat; }
-  .top { display: flex; align-items: center; gap: 28px; }
-  canvas#clock { display: block; }
-  .date { font-size: 18px; color: var(--soft); letter-spacing: 0.08em; }
-  .id { margin-left: auto; text-align: right; font: 14px var(--mono); letter-spacing: 0.08em; }
-  .id b { color: var(--hi); font-weight: normal; }
-  .id span { display: block; color: var(--dim); font-size: 12px; margin-top: 4px; }
-  .rule { border-top: 1px solid var(--rule); margin: 22px 0 18px; }
-  form { display: flex; align-items: center; gap: 14px; }
-  form label { color: var(--soft); font: 15px var(--mono); white-space: nowrap; letter-spacing: 0.08em; }
+  .bar { display: flex; align-items: baseline; font: 13px var(--mono); letter-spacing: 0.1em; color: var(--dim); }
+  .bar b { color: var(--hi); font-weight: normal; text-shadow: 0 0 6px rgb(230 182 92 / 0.45); margin-right: 14px; }
+  .bar .status { margin-left: auto; }
+  .bar .status i { font-style: normal; color: var(--tur); text-shadow: 0 0 6px rgb(85 179 168 / 0.6); }
+  form { display: flex; align-items: center; gap: 14px; margin: 18px 0 14px; }
+  form label { color: var(--soft); font: 16px var(--mono); white-space: nowrap; letter-spacing: 0.08em; }
   form input { flex: 1; background: #0B0907; border: 1px solid var(--rule); border-radius: 0; outline: 0;
-    color: var(--hi); font: 17px var(--mono); caret-color: var(--hi); padding: 7px 10px; }
-  form input:focus { border-color: var(--tur); }
-  .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 26px; }
-  .head { background: #2A1E12; border-left: 3px solid var(--hi); color: var(--hi); font-size: 13px;
-    letter-spacing: 0.14em; padding: 5px 10px; margin-bottom: 8px; }
-  a.item { display: flex; align-items: baseline; gap: 10px; padding: 6px 8px; color: var(--ink); text-decoration: none; }
-  a.item .n { font: 13px var(--mono); color: var(--dim); }
-  a.item .en { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; }
-  a.item .dots { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; color: #4A3320; font: 13px var(--mono); }
-  a.item .dots::before { content: ". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."; }
-  a.item:hover, a.item:focus-visible { background: rgb(230 182 92 / 0.07); box-shadow: inset 3px 0 var(--hi); outline: 0; }
-  a.item:hover .en, a.item:focus-visible .en, a.item:hover .n, a.item:focus-visible .n { color: var(--hi); }
-  .keys { display: flex; gap: 30px; color: var(--dim); font: 12px var(--mono); letter-spacing: 0.06em; }
-  .keys span b { color: var(--soft); font-weight: normal; }
-  .keys .status { margin-left: auto; }
-  .keys .status i { font-style: normal; color: var(--tur); }
+    color: var(--hi); font: 19px var(--mono); caret-color: var(--hi); padding: 9px 12px;
+    text-shadow: 0 0 6px rgb(230 182 92 / 0.35); }
+  form input:focus { border-color: var(--tur); box-shadow: 0 0 10px rgb(85 179 168 / 0.18); }
+  .keys { font: 12px var(--mono); color: var(--dim); letter-spacing: 0.06em; }
+  .keys b { color: var(--soft); font-weight: normal; }
 </style>
 </head>
 <body>
 <div class="screen">
-  <div class="top">
-    <canvas id="clock" width="236" height="56"></canvas>
-    <div class="date" id="date">&nbsp;</div>
-    <div class="id"><b>PETREL-4</b><span>NETWORK TERMINAL</span></div>
-  </div>
-  <div class="rule"></div>
+  <div class="bar"><b>PETREL-4</b>NETWORK TERMINAL<span class="status"><i>■</i> READY</span></div>
   <form id="search" autocomplete="off">
     <label for="q">SEARCH &gt;</label>
-    <input id="q" name="q" spellcheck="false">
+    <input id="q" name="q" spellcheck="false" autofocus>
   </form>
-  <div class="cols" id="cols"></div>
-  <div class="rule"></div>
-  <div class="keys">
-    <span><b>[1–9, A–C]</b> OPEN</span>
-    <span><b>[/]</b> SEARCH</span>
-    <span><b>[EDIT]</b> TOP OF start.html</span>
-    <span class="status"><i>■</i> READY</span>
-  </div>
+  <div class="keys"><b>[ENTER]</b> SEARCH OR GO TO AN ADDRESS &nbsp; <b>[/]</b> BACK TO THIS LINE</div>
 </div>
 <script>
-  // seven-segment digits, the same shapes as the top bar clock
-  const SEG = {0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5: 'acdfg', 6: 'acdefg', 7: 'abc', 8: 'abcdefg', 9: 'abcdfg'};
-  function segment(ctx, x, y, w, h, t, s, slant) {
-    const H = (x0, x1, yc) => [[x0 + t / 2, yc], [x0 + t, yc - t / 2], [x1 - t, yc - t / 2], [x1 - t / 2, yc], [x1 - t, yc + t / 2], [x0 + t, yc + t / 2]];
-    const V = (xc, y0, y1) => [[xc, y0 + t / 2], [xc + t / 2, y0 + t], [xc + t / 2, y1 - t], [xc, y1 - t / 2], [xc - t / 2, y1 - t], [xc - t / 2, y0 + t]];
-    const g = t * 0.45, mid = y + h / 2;
-    const shapes = {a: H(g, w - g, y + t / 2), g: H(g, w - g, mid), d: H(g, w - g, y + h - t / 2),
-      f: V(t / 2, y + g, mid - g), b: V(w - t / 2, y + g, mid - g), e: V(t / 2, mid + g, y + h - g), c: V(w - t / 2, mid + g, y + h - g)};
-    ctx.beginPath();
-    shapes[s].forEach(([px, py], i) => (i ? ctx.lineTo : ctx.moveTo).call(ctx, x + px + (y + h - py) * slant, py));
-    ctx.closePath();
-    ctx.fill();
-  }
-  function drawSegments(ctx, x, y, h, text) {
-    const w = h * 0.5, t = h * 0.1, slant = 0.08, gap = h * 0.18;
-    for (const ch of text) {
-      if (ch === ':') {
-        ctx.fillStyle = '#E6B65C';
-        for (const fy of [0.32, 0.72]) ctx.fillRect(x + (h - h * fy) * slant + t * 0.2, y + h * fy - t / 2, t, t);
-        x += t * 1.4 + gap * 0.6;
-        continue;
-      }
-      const on = SEG[ch] || '';
-      for (const s of 'abcdefg') {
-        ctx.fillStyle = on.includes(s) ? '#E6B65C' : 'rgba(230,182,92,0.07)';
-        segment(ctx, x, y, w, h, t, s, slant);
-      }
-      x += w + gap;
-    }
-  }
-  const pad = v => String(v).padStart(2, '0');
-  const EN_WD = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
-  const EN_MO = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
-  const cv = document.getElementById('clock'), ctx = cv.getContext('2d');
-  const dpr = window.devicePixelRatio || 1;
-  cv.style.width = cv.width + 'px'; cv.style.height = cv.height + 'px';
-  cv.width *= dpr; cv.height *= dpr; ctx.scale(dpr, dpr);
-  function tick() {
-    const d = new Date();
-    ctx.clearRect(0, 0, 236, 56);
-    drawSegments(ctx, 4, 4, 46, `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`);
-    document.getElementById('date').textContent = `${EN_WD[d.getDay()]} ${d.getDate()} ${EN_MO[d.getMonth()]} ${d.getFullYear()}`;
-  }
-  tick();
-  setInterval(tick, 1000);
-
-  // bookmarks: numbered down each column, 1-9 then A, B, C
-  const KEYS = '123456789ABC', byKey = {}, cols = document.getElementById('cols');
-  let n = 0;
-  for (const c of COLUMNS) {
-    const col = document.createElement('div');
-    const head = document.createElement('div');
-    head.className = 'head';
-    head.textContent = c.en;
-    col.append(head);
-    for (const b of c.links) {
-      const a = document.createElement('a');
-      a.className = 'item';
-      a.href = b.url;
-      const key = KEYS[n++] || '';
-      a.innerHTML = '<span class="n"></span><span class="en"></span><span class="dots"></span>';
-      a.children[0].textContent = key ? `[${key}]` : '';
-      a.children[1].textContent = b.name;
-      if (key) byKey[key] = b.url;
-      col.append(a);
-    }
-    cols.append(col);
-  }
   const q = document.getElementById('q');
+  q.focus();
   document.getElementById('search').addEventListener('submit', e => {
     e.preventDefault();
     const v = q.value.trim();
-    if (v) location.href = /^[a-z][\w+.-]*:\/\//i.test(v) ? v : SEARCH_URL + encodeURIComponent(v);
+    if (!v) return;
+    // an address (with or without https://) is opened; anything else is searched
+    if (/^[a-z][\w+.-]*:\/\//i.test(v)) location.href = v;
+    else if (/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v)) location.href = 'https://' + v;
+    else location.href = SEARCH_URL + encodeURIComponent(v);
   });
   document.addEventListener('keydown', e => {
-    if (e.target === q || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.key === '/') { e.preventDefault(); q.focus(); return; }
-    const url = byKey[e.key.toUpperCase()];
-    if (url) location.href = url;
+    if (e.target !== q && e.key === '/' && !e.ctrlKey && !e.altKey && !e.metaKey) { e.preventDefault(); q.focus(); }
   });
 </script>
 </body>
 </html>
 HTML
-  ok "Start page at ${START_DIR/#$HOME/\~}/start.html (bookmarks are listed at the top of that file)"
+  ok "Start page at ${START_DIR/#$HOME/\~}/start.html: one search line"
 fi
 
 step "Styling Firefox"

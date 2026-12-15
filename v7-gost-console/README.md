@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.3 — fixes the crash when a top-bar menu is opened on GNOME 51 (see [v7.2](#v72) and [v7.1](#v71) for the rest)._
+_Current: v7.4 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -20,6 +20,7 @@ Everything else is as in v6: warm black, muted orange, amber for focus, turquois
 | ![dropdowns](previews/dropdowns.jpg) | ![boot and unlock](previews/boot-and-unlock.jpg) |
 | ![login](previews/mockup-login.jpg) | ![icons](previews/icons.jpg) |
 | ![start page](previews/firefox-start-page.jpg) | ![lock](previews/mockup-lock.jpg) |
+| ![cursors](previews/cursors.png) | ![power-down](previews/power-down.jpg) |
 
 All previews use the real slanted GOST. The emulation layer is on in the desktop previews. The boot frames, icons, start page, dial and clock digits come from the scripts' own code. The top bar and dropdown frames and the login and lock screens (`mockup-*.jpg`) are mock-ups of the intended look.
 
@@ -52,6 +53,27 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.4
+
+- **Cursors:** a full Xcursor theme, "Petrel-Cursors", in the console style:
+  - dark glass with a lit amber edge and a faint glow;
+  - the crosshair as a gun-sight reticle;
+  - "not allowed" in red;
+  - busy as a ring of lamps stepping round;
+  - help, copy, link and menu badges in blue-green.
+
+  It's drawn on your machine (no downloads) and also used on the login screen.
+- **Soviet instrument blue-green as a second accent**, for things that are on, open or current:
+  - switches, checks, progress bars and sliders;
+  - the selected sidebar row and tab;
+  - the open top-bar cell, the clock's date, quick-settings toggles that are on, and the dotted leaders.
+- **Power-down screen.** At shutdown and restart, Plymouth runs a short checklist (session, services, storage, volume, power). Then the picture collapses to a bright line and a dot that fades, like an old tube set. It's re-installed by `bureau-login-boot.sh`.
+- **Firefox start page** is now a single search line on the framed console screen. Words are searched; an address is opened.
+- **Weather on the top bar** (WX, from open-meteo.com, no key, every 20 minutes):
+  - the dropdown shows now, feels-like, wind, humidity, pressure, the chance of rain over the next 6 hours, today, tomorrow, and the update time;
+  - set `place`, `latitude`, `longitude` and `units` in `~/.local/share/gnome-shell/extensions/petrel-instruments@kell.local/config.json`.
+- **Now playing** (AIR) and weather sit on the right by LOG, so the left side keeps room for the instruments.
 
 ## v7.3
 

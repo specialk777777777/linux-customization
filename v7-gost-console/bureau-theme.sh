@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7.1, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.4, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -87,6 +87,7 @@ DISPLAY_UUID="petrel-display@kell.local"
 INSTR_UUID="petrel-instruments@kell.local"
 SHELL_THEME="Petrel"
 ICON_DIR="$DATA/icons/Petrel"
+CURSOR_DIR="$DATA/icons/Petrel-Cursors"
 SOUND_DIR="$DATA/sounds/Petrel"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 MARK="bureau-theme.sh"
@@ -117,7 +118,7 @@ backup_if_foreign() {
 remove_dir() {   # only ever deletes this script's own folders
   local d="$1"
   case "$d" in
-    "$HOME"/.themes/Bureau-*|"$HOME"/.themes/Petrel|"$HOME"/.local/share/gnome-shell/extensions/petrel-emblem@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-display@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-instruments@*|"$HOME"/.local/share/gnome-shell/extensions/bureau-clock@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-dial@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-lock@*|"$HOME"/.local/share/backgrounds/bureau|"$HOME"/.local/share/icons/Petrel|"$HOME"/.local/share/sounds/Petrel|"$HOME"/.cache/petrel-panel) ;;
+    "$HOME"/.themes/Bureau-*|"$HOME"/.themes/Petrel|"$HOME"/.local/share/gnome-shell/extensions/petrel-emblem@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-display@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-instruments@*|"$HOME"/.local/share/gnome-shell/extensions/bureau-clock@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-dial@*|"$HOME"/.local/share/gnome-shell/extensions/petrel-lock@*|"$HOME"/.local/share/backgrounds/bureau|"$HOME"/.local/share/icons/Petrel|"$HOME"/.local/share/icons/Petrel-Cursors|"$HOME"/.local/share/sounds/Petrel|"$HOME"/.cache/petrel-panel) ;;
     *) warn "Not removing unexpected path: $d"; return 0 ;;
   esac
   if [[ -d "$d" ]]; then rm -r -- "$d"; fi
@@ -277,6 +278,8 @@ if [[ "$MODE" == undo ]]; then
   remove_dir "$EXT_DIR/$DISPLAY_UUID"
   remove_dir "$EXT_DIR/$INSTR_UUID"
   rm -f -- "$HOME/.local/bin/petrel-doctor"
+  if [[ -d "$CURSOR_DIR" ]]; then remove_dir "$CURSOR_DIR"; fi
+  gsettings reset org.gnome.desktop.interface cursor-theme
   # launchers of your own apps that were pointed at a PETREL icon: put the originals back
   for f in "$HOME"/.local/share/applications/*.desktop; do
     [[ -f "$f" ]] && grep -q '^X-Petrel-Icon=true' "$f" || continue
@@ -543,6 +546,20 @@ row.property .title { color: var(--petrel-soft); }
 row.property .subtitle { color: var(--petrel-hi); font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; text-transform: none; }
 /* the path bar in Files reads like an address on a console */
 .path-bar button label, .linked.path-bar button label { font-family: "Petrel GOST Mono", "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: 1px; }
+
+/* ---------- v7.4: Soviet instrument blue-green as a second accent ---------- */
+/* the colour of the painted panels in Soviet cockpits; used for "on", progress and the current place */
+switch:checked { border-color: rgb(85 179 168 / 0.7); background-color: rgb(85 179 168 / 0.12); }
+switch:checked > slider { background-color: #6CC4B8; }
+check:checked, radio:checked { background-color: #55B3A8; border-color: #55B3A8; color: #0D0B09; text-shadow: none; }
+progressbar > trough > progress { background-color: #55B3A8; background-image: none; }
+scale > trough > highlight { background-color: #3E8E87; }
+scale > trough > slider { background-color: #6CC4B8; }
+levelbar > trough > block.filled, levelbar > trough > block.high, levelbar > trough > block.full { background-color: #3E8E87; }
+.navigation-sidebar > row:selected, .navigation-sidebar > row:selected:hover { box-shadow: inset 3px 0 #55B3A8; }
+tabbar tab:selected, notebook > header > tabs > tab:checked { box-shadow: inset 0 -2px #55B3A8; }
+headerbar { box-shadow: inset 0 -1px #1F3532; }
+spinner { color: #55B3A8; }
 CSS
 rm -f -- "$CONF/gtk-4.0/petrel-frame-day.svg" "$CONF/gtk-4.0/petrel-frame-night.svg" "$CONF/gtk-4.0/petrel-watermark.svg"
 cat > "$CONF/gtk-4.0/petrel-bracket-left.svg" <<'SVG'
@@ -729,6 +746,19 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
 .petrel-console-soft { color: #B07A40; }
 .petrel-console-dim { color: #6E4A26; }
 .petrel-console-alarm { color: #EE9A86; text-shadow: 0 0 6px rgba(238, 154, 134, 0.6); }
+
+/* v7.4: Soviet instrument blue-green as a second accent - "on", open and current */
+#panel .petrel-readout:checked .petrel-readout-box, #panel .petrel-mark:checked .petrel-mark-box { border-color: #3E8E87; box-shadow: inset 0 0 6px rgba(85, 179, 168, 0.22); }
+#panel .petrel-clock:checked { border-color: #3E8E87; }
+.petrel-clock-date { color: #55B3A8; text-shadow: 0 0 5px rgba(85, 179, 168, 0.45); }
+.quick-toggle:checked, .quick-toggle-menu-button:checked, .quick-menu-toggle .quick-toggle:checked {
+  background-color: #12201E; color: #8FD6CC; border-color: #2E6E6A; box-shadow: inset 3px 0 #55B3A8;
+}
+.quick-toggle:checked .quick-toggle-title { text-shadow: 0 0 5px rgba(85, 179, 168, 0.5); }
+.toggle-switch:checked { background-color: #2E6E6A; }
+.slider { -barlevel-active-background-color: #55B3A8; }
+.osd-window .level { -barlevel-active-background-color: #55B3A8; }
+.petrel-row-dots { color: #24403C; }
 CSS
 } > "$THEMES/$SHELL_THEME/gnome-shell/gnome-shell.css"
 rm -f -- "$THEMES/$SHELL_THEME/gnome-shell/emblem-amber.svg"
@@ -1571,6 +1601,9 @@ import {createCrtEffect} from './crt.js';
 const DEFAULTS = {
     latitude: 49.28, longitude: -123.12,   // for sunrise and sunset
     silver: true,                          // fetch the silver spot price (xaus.com, every 15 minutes)
+    weather: true,                         // fetch the weather for the place above (open-meteo.com, no key, every 20 minutes)
+    place: 'VANCOUVER',                    // the name shown on the weather readout
+    units: 'metric',                       // 'metric' (°C, km/h, mm) or 'imperial' (°F, mph, in)
     currency: 'CAD',
     cautionSound: true,                    // warning chime when a red alarm comes on
     preflight: true,                       // a pre-flight summary once per login
@@ -1583,6 +1616,13 @@ const DEFAULTS = {
     mono: 'Petrel GOST Mono',
 };
 const SILVER_URL = 'https://xaus.com/api/v1/spot?currency=';
+const WEATHER_URL = 'https://api.open-meteo.com/v1/forecast';
+// WMO weather codes as short console words
+const WX_WORD = {0: 'CLEAR', 1: 'FAIR', 2: 'PART CLOUD', 3: 'OVERCAST', 45: 'FOG', 48: 'RIME FOG', 51: 'DRIZZLE', 53: 'DRIZZLE',
+    55: 'DRIZZLE', 56: 'FRZ DRIZZLE', 57: 'FRZ DRIZZLE', 61: 'RAIN', 63: 'RAIN', 65: 'HEAVY RAIN', 66: 'FRZ RAIN', 67: 'FRZ RAIN',
+    71: 'SNOW', 73: 'SNOW', 75: 'HEAVY SNOW', 77: 'SNOW GRAINS', 80: 'SHOWERS', 81: 'SHOWERS', 82: 'HEAVY SHOWERS',
+    85: 'SNOW SHOWERS', 86: 'SNOW SHOWERS', 95: 'STORM', 96: 'STORM, HAIL', 99: 'STORM, HAIL'};
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const OZT = 31.1034768;
 const decoder = new TextDecoder();
 const EN_WD = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -1707,6 +1747,11 @@ export default class PetrelInstruments extends Extension {
             this._pollSilver();
             this._every(15 * 60, () => this._pollSilver());
         }
+        if (this._cfg.weather) {
+            this._session ??= new Soup.Session({timeout: 20, user_agent: 'petrel-instruments/1.0 (GNOME desktop readout)'});
+            this._pollWeather();
+            this._every(20 * 60, () => this._pollWeather());
+        }
         // the clock ticks on the second
         this._clockTick();
         if (this._cfg.preflight && !sessionStarted)
@@ -1827,7 +1872,7 @@ export default class PetrelInstruments extends Extension {
     }
 
     // ------------------------------------------------------------ readouts (top bar, left)
-    _readout(key, en, index) {
+    _readout(key, en, index, side = 'left') {
         const btn = new PanelMenu.Button(0.0, `Petrel ${en}`, false);
         btn.add_style_class_name('petrel-readout');
         const box = new St.BoxLayout({y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-readout-box'});
@@ -1835,7 +1880,7 @@ export default class PetrelInstruments extends Extension {
         const value = new St.Label({text: '--', y_align: Clutter.ActorAlign.CENTER, style_class: 'petrel-value'});
         box.add_child(value);
         btn.add_child(box);
-        Main.panel.addToStatusArea(`petrel-${key}`, btn, index, 'left');
+        Main.panel.addToStatusArea(`petrel-${key}`, btn, index, side);
         return {btn, value, menu: btn.menu};
     }
 
@@ -1926,7 +1971,29 @@ export default class PetrelInstruments extends Extension {
         }
 
         // what's playing (only while something plays)
-        R.air = this._readout('air', 'AIR', 6);
+        // weather (shown once the first reading is in)
+        if (this._cfg.weather) {
+            // on the right, by the LOG cell, so the left side keeps room for the instruments
+            R.wx = this._readout('wx', 'WX', 0, 'right');
+            R.wx.btn.visible = false;
+            m = R.wx.menu;
+            this._head(m, `WEATHER · ${String(this._cfg.place).toUpperCase()}`);
+            this._row(m, 'wxNow', 'NOW');
+            this._row(m, 'wxFeels', 'FEELS LIKE');
+            this._row(m, 'wxWind', 'WIND');
+            this._row(m, 'wxHum', 'HUMIDITY');
+            this._row(m, 'wxPres', 'PRESSURE');
+            this._row(m, 'wxRain', 'RAIN, NEXT 6 H');
+            this._head(m, 'OUTLOOK');
+            this._row(m, 'wxToday', 'TODAY');
+            this._row(m, 'wxTomorrow', 'TOMORROW');
+            this._row(m, 'wxTime', 'UPDATED');
+            m.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this._action(m, 'Refresh now', () => this._pollWeather());
+            this._action(m, 'Weather', () => launch(['org.gnome.Weather.desktop'], 'gnome-weather'));
+        }
+
+        R.air = this._readout('air', 'AIR', 0, 'right');
         R.air.btn.visible = false;
         m = R.air.menu;
         this._head(m, 'NOW PLAYING');
@@ -2154,7 +2221,11 @@ export default class PetrelInstruments extends Extension {
             this._dmParent = dm.container.get_parent();
             this._dmIndex = this._dmParent.get_children().indexOf(dm.container);
             this._dmParent.remove_child(dm.container);
-            Main.panel._rightBox.insert_child_at_index(dm.container, 0);
+            // after our own cells on the right (now playing, weather), before the system menu
+            const rb = Main.panel._rightBox;
+            const ours = ['air', 'wx'].map(k => this._readouts?.[k]?.btn?.container).filter(c => c && c.get_parent() === rb);
+            const at = ours.length ? Math.max(...ours.map(c => rb.get_children().indexOf(c))) + 1 : 0;
+            rb.insert_child_at_index(dm.container, at);
             dm.add_style_class_name('petrel-log');
             dm._clockDisplay.hide();
             const parent = dm._clockDisplay.get_parent();
@@ -2460,6 +2531,31 @@ export default class PetrelInstruments extends Extension {
             }
         }
 
+        // weather
+        if (R.wx) {
+            const w = d.weather;
+            R.wx.btn.visible = Boolean(w);
+            if (w) {
+                const imp = this._cfg.units === 'imperial';
+                const deg = v => Number.isFinite(v) ? `${Math.round(v)}°` : '--';
+                const word = WX_WORD[w.code] ?? '--';
+                R.wx.value.text = `${deg(w.temp)} ${word}`;
+                this._set('wxNow', `${deg(w.temp)}${imp ? 'F' : 'C'} · ${word}`);
+                this._set('wxFeels', `${deg(w.feels)}${imp ? 'F' : 'C'}`);
+                this._set('wxWind', Number.isFinite(w.wind)
+                    ? `${Math.round(w.wind)} ${imp ? 'MPH' : 'KM/H'} ${COMPASS[Math.round(((w.windDir ?? 0) % 360) / 45) % 8]}` : '--',
+                w.wind >= (imp ? 30 : 50) ? 'petrel-warn' : null);
+                this._set('wxHum', Number.isFinite(w.hum) ? `${Math.round(w.hum)} %` : '--');
+                this._set('wxPres', Number.isFinite(w.pres) ? (imp ? `${(w.pres * 0.02953).toFixed(2)} INHG` : `${Math.round(w.pres)} HPA`) : '--');
+                this._set('wxRain', Number.isFinite(w.rainChance) ? `${Math.round(w.rainChance)} % CHANCE` : '--', w.rainChance >= 60 ? 'petrel-hi' : null);
+                const day = x => x ? `${deg(x.lo)} – ${deg(x.hi)} · ${WX_WORD[x.code] ?? '--'}${x.rain > 0 ? ` · ${x.rain.toFixed(imp ? 2 : 1)} ${imp ? 'IN' : 'MM'}` : ''}` : '--';
+                this._set('wxToday', day(w.today));
+                this._set('wxTomorrow', day(w.tomorrow));
+                const t = w.time;
+                this._set('wxTime', `${pad(t.getHours())}:${pad(t.getMinutes())}${w.stale ? ' · OLD' : ''}`, w.stale ? 'petrel-warn' : null);
+            }
+        }
+
         // on air
         const a = d.media?.active;
         R.air.btn.visible = Boolean(a && a.status === 'Playing' && (a.title || a.artist));
@@ -2747,6 +2843,47 @@ export default class PetrelInstruments extends Extension {
             if (c && Number.isFinite(c.usd))
                 this._data.silver = {usd: c.usd, fx: c.fx, time: new Date(c.time), history: c.history || [], stale: true};
         } catch (e) { /* ignore */ }
+    }
+
+    _pollWeather() {
+        if (!this._session)
+            return;
+        const imp = this._cfg.units === 'imperial';
+        const q = [`latitude=${this._cfg.latitude}`, `longitude=${this._cfg.longitude}`,
+            'current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure',
+            'hourly=precipitation_probability', 'daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum',
+            'forecast_days=2', 'timezone=auto',
+            imp ? 'temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch' : 'wind_speed_unit=kmh'].join('&');
+        const msg = Soup.Message.new('GET', `${WEATHER_URL}?${q}`);
+        if (!msg)
+            return;
+        this._session.send_and_read_async(msg, GLib.PRIORITY_DEFAULT, null, (session, res) => {
+            try {
+                const bytes = session.send_and_read_finish(res);
+                if (msg.get_status() !== 200)
+                    throw new Error(`HTTP ${msg.get_status()}`);
+                const j = JSON.parse(decoder.decode(bytes.get_data()));
+                const c = j.current || {}, dly = j.daily || {}, hr = j.hourly || {};
+                // the highest rain chance over the next six hours
+                const now = Date.now();
+                let rainChance = NaN;
+                (hr.time || []).forEach((t, i) => {
+                    const ms = Date.parse(t);
+                    if (ms >= now - 3600e3 && ms <= now + 6 * 3600e3)
+                        rainChance = Math.max(Number.isFinite(rainChance) ? rainChance : 0, hr.precipitation_probability?.[i] ?? 0);
+                });
+                const day = i => dly.time?.[i] ? {lo: dly.temperature_2m_min?.[i], hi: dly.temperature_2m_max?.[i],
+                    code: dly.weather_code?.[i], rain: dly.precipitation_sum?.[i] ?? 0} : null;
+                this._data.weather = {temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m,
+                    code: c.weather_code, wind: c.wind_speed_10m, windDir: c.wind_direction_10m, pres: c.surface_pressure,
+                    rainChance, today: day(0), tomorrow: day(1), time: new Date(), stale: false};
+            } catch (e) {
+                if (this._data?.weather)
+                    this._data.weather.stale = true;
+                console.warn(`Petrel: weather: ${e}`);
+            }
+            this._updateReadouts();
+        });
     }
 
     _pollSilver() {
@@ -3335,8 +3472,245 @@ PY
   gsettings set org.gnome.desktop.interface icon-theme 'Petrel'
   update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
   ok "Petrel lit display icons on: 42 apps (Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
+
+  # cursors: dark glass with a lit amber edge, a gun-sight crosshair, a ring of lamps when busy
+  if command -v rsvg-convert >/dev/null; then
+    if [[ -d "$CURSOR_DIR" ]]; then remove_dir "$CURSOR_DIR"; fi
+    if python3 - "$CURSOR_DIR" "$GOST_FAMILY" >/dev/null <<'PY'
+"""PETREL cursors (bureau-theme.sh v7.4): an Xcursor theme in the console style - dark glass shapes
+with a lit amber edge and a faint glow, the crosshair as a gun-sight reticle, "not allowed" in red,
+the busy cursors as a ring of lamps that steps round, and a touch of turquoise on the helpers.
+Drawn as SVG, rasterised with rsvg-convert, and written as Xcursor files with no other tools.
+Usage: python3 cursors.py <theme-dir> [lettering family]"""
+import os, struct, subprocess, sys, tempfile, zlib
+
+OUT = sys.argv[1]
+FONT = sys.argv[2] if len(sys.argv) > 2 else 'Petrel GOST'
+SIZES = (24, 32, 48, 64)
+AMB, HI, DARK, TUR, RED = '#E0A050', '#F0C070', '#0D0B09', '#55B3A8', '#D3523C'
+
+DEFS = ('<defs><filter id="g" x="-30%" y="-30%" width="160%" height="160%">'
+        '<feGaussianBlur in="SourceAlpha" stdDeviation="0.9" result="b"/>'
+        '<feFlood flood-color="#E6A64C" flood-opacity="0.55"/><feComposite in2="b" operator="in" result="glow"/>'
+        '<feMerge><feMergeNode in="glow"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>')
+
+def shape(d, fill=DARK, stroke=AMB, w=1.5, extra=''):
+    return f'<path d="{d}" fill="{fill}" fill-opacity="0.92" stroke="{stroke}" stroke-width="{w}" stroke-linejoin="miter"/>{extra}'
+
+def line(d, col=AMB, w=1.5):
+    # a lit line with a dark outline under it, so it reads on light and dark backgrounds alike
+    return (f'<path d="{d}" fill="none" stroke="{DARK}" stroke-width="{w + 2}" stroke-linecap="square" stroke-opacity="0.85"/>'
+            f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="square"/>')
+
+ARROW = 'M3 2 L3 24 L8.5 18.8 L12.2 27.5 L16 25.9 L12.4 17.3 L20 17.3 Z'
+HAND = ('M11 3 H15 V12 H17.5 V11 H20.5 V12.5 H23.5 V13.5 H26.5 V22 L24.5 28.5 H12.5 L6 20.5 L8.2 18.3 L11 20.5 Z')
+GRAB = 'M8 12 H11 V8 H14 V7 H17 V8 H20 V9 H23 V12 H25 V22 L23 28 H11 L7 21 Z M11 12 V17 M14 8 V16 M17 8 V16 M20 9 V16'
+FIST = 'M8 14 H11 V12 H14 V11.5 H17 V12 H20 V12.5 H23 V14 H25 V22 L23 28 H11 L7 21 Z M11 14 V17 M14 12 V16 M17 12 V16 M20 12.5 V16'
+
+def arrow(badge=''):
+    return shape(ARROW) + badge
+
+def badge_box(inner, col=TUR):
+    return (f'<rect x="17.5" y="19.5" width="11" height="11" fill="{DARK}" stroke="{col}" stroke-width="1.3"/>' + inner)
+
+def dbl(x1, y1, x2, y2):
+    """A double-headed arrow from (x1,y1) to (x2,y2), as one filled shape."""
+    import math
+    dx, dy = x2 - x1, y2 - y1
+    L = math.hypot(dx, dy); ux, uy = dx / L, dy / L; px, py = -uy, ux
+    h, s, t = 5.0, 4.6, 1.3     # head length, head half-width, shaft half-width
+    pts = [(x1, y1), (x1 + ux * h + px * s, y1 + uy * h + py * s), (x1 + ux * h + px * t, y1 + uy * h + py * t),
+           (x2 - ux * h + px * t, y2 - uy * h + py * t), (x2 - ux * h + px * s, y2 - uy * h + py * s), (x2, y2),
+           (x2 - ux * h - px * s, y2 - uy * h - py * s), (x2 - ux * h - px * t, y2 - uy * h - py * t),
+           (x1 + ux * h - px * t, y1 + uy * h - py * t), (x1 + ux * h - px * s, y1 + uy * h - py * s)]
+    return 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts) + ' Z'
+
+def ring(step, cx=16, cy=16, r=8.5, n=8, small=False):
+    """A ring of n lamps; the lit one and a fading tail step round with each frame."""
+    import math
+    o = []
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        x, y = cx + r * math.cos(a), cy + r * math.sin(a)
+        age = (step - i) % n
+        col, op = (HI, 1.0) if age == 0 else (AMB, 0.65) if age == 1 else (AMB, 0.35) if age == 2 else ('#6E4A26', 0.9)
+        s = 2.2 if small else 3.2
+        o.append(f'<rect x="{x - s / 2:.2f}" y="{y - s / 2:.2f}" width="{s}" height="{s}" fill="{col}" fill-opacity="{op}" stroke="{DARK}" stroke-width="0.8"/>')
+    return ''.join(o)
+
+def text(x, y, s, col=TUR, size=9):
+    return (f'<text x="{x}" y="{y}" font-family="{FONT}, sans-serif" font-size="{size}" fill="{col}" '
+            f'stroke="{DARK}" stroke-width="0.6" paint-order="stroke" text-anchor="middle">{s}</text>')
+
+RETICLE = (line('M16 3 V11 M16 21 V29 M3 16 H11 M21 16 H29', AMB, 1.3)
+           + '<rect x="14.9" y="14.9" width="2.2" height="2.2" fill="#F0C070" stroke="#0D0B09" stroke-width="0.6"/>'
+           + line('M6 9 V6 H9 M23 6 H26 V9 M26 23 V26 H23 M9 26 H6 V23', TUR, 1.1))
+
+# name -> (svg body or list of frame bodies, hotspot x, y in the 32-unit grid)
+C = {
+    'default': (arrow(), 3, 2),
+    'pointer': (shape(HAND), 13, 3),
+    'text': (line('M12 5 H20 M12 27 H20 M16 5 V27', AMB, 1.6), 16, 16),
+    'vertical-text': (line('M5 12 V20 M27 12 V20 M5 16 H27', AMB, 1.6), 16, 16),
+    'crosshair': (RETICLE, 16, 16),
+    'cell': (shape('M13 5 H19 V13 H27 V19 H19 V27 H13 V19 H5 V13 H13 Z'), 16, 16),
+    'move': (shape('M16 2 L21 7.5 H17.5 V14.5 H24.5 V11 L30 16 L24.5 21 V17.5 H17.5 V24.5 H21 L16 30 L11 24.5 H14.5 V17.5 H7.5 V21 L2 16 L7.5 11 V14.5 H14.5 V7.5 H11 Z'), 16, 16),
+    'not-allowed': (f'<circle cx="16" cy="16" r="9.5" fill="{DARK}" fill-opacity="0.85" stroke="{RED}" stroke-width="2.4"/>'
+                    f'<path d="M9.3 22.7 L22.7 9.3" stroke="{RED}" stroke-width="2.4"/>', 16, 16),
+    'help': (arrow(badge_box(text(23, 28.2, '?', TUR, 10.5))), 3, 2),
+    'context-menu': (arrow(badge_box(f'<path d="M20 22.5 H26 M20 25 H26 M20 27.5 H26" stroke="{TUR}" stroke-width="1.1"/>')), 3, 2),
+    'copy': (arrow(badge_box(f'<path d="M23 21.5 V28.5 M19.5 25 H26.5" stroke="{TUR}" stroke-width="1.6"/>')), 3, 2),
+    'alias': (arrow(badge_box(f'<path d="M20.5 28 C20.5 24 22 22.5 26 22.5 M23.5 20.5 L26.2 22.5 L23.5 24.5" fill="none" stroke="{TUR}" stroke-width="1.3"/>')), 3, 2),
+    'no-drop': (arrow(badge_box(f'<circle cx="23" cy="25" r="3.6" fill="none" stroke="{RED}" stroke-width="1.3"/><path d="M20.5 27.5 L25.5 22.5" stroke="{RED}" stroke-width="1.3"/>', RED)), 3, 2),
+    'grab': (shape(GRAB), 16, 12),
+    'grabbing': (shape(FIST), 16, 14),
+    'zoom-in': (f'<circle cx="13" cy="13" r="8" fill="{DARK}" fill-opacity="0.85" stroke="{AMB}" stroke-width="1.6"/>'
+                + line('M19 19 L27 27', AMB, 2.4) + f'<path d="M9 13 H17 M13 9 V17" stroke="{TUR}" stroke-width="1.6"/>', 13, 13),
+    'zoom-out': (f'<circle cx="13" cy="13" r="8" fill="{DARK}" fill-opacity="0.85" stroke="{AMB}" stroke-width="1.6"/>'
+                 + line('M19 19 L27 27', AMB, 2.4) + f'<path d="M9 13 H17" stroke="{TUR}" stroke-width="1.6"/>', 13, 13),
+    'ns-resize': (shape(dbl(16, 3, 16, 29)), 16, 16),
+    'ew-resize': (shape(dbl(3, 16, 29, 16)), 16, 16),
+    'nesw-resize': (shape(dbl(26, 6, 6, 26)), 16, 16),
+    'nwse-resize': (shape(dbl(6, 6, 26, 26)), 16, 16),
+    'col-resize': (shape(dbl(3, 16, 29, 16)) + line('M16 6 V26', TUR, 1.4), 16, 16),
+    'row-resize': (shape(dbl(16, 3, 16, 29)) + line('M6 16 H26', TUR, 1.4), 16, 16),
+    'n-resize': (shape(dbl(16, 3, 16, 25)) + line('M8 3 H24', TUR, 1.4), 16, 3),
+    's-resize': (shape(dbl(16, 7, 16, 29)) + line('M8 29 H24', TUR, 1.4), 16, 29),
+    'w-resize': (shape(dbl(3, 16, 25, 16)) + line('M3 8 V24', TUR, 1.4), 3, 16),
+    'e-resize': (shape(dbl(7, 16, 29, 16)) + line('M29 8 V24', TUR, 1.4), 29, 16),
+    'nw-resize': (shape(dbl(4, 4, 23, 23)) + line('M4 12 V4 H12', TUR, 1.4), 4, 4),
+    'ne-resize': (shape(dbl(28, 4, 9, 23)) + line('M20 4 H28 V12', TUR, 1.4), 28, 4),
+    'sw-resize': (shape(dbl(4, 28, 23, 9)) + line('M4 20 V28 H12', TUR, 1.4), 4, 28),
+    'se-resize': (shape(dbl(28, 28, 9, 9)) + line('M20 28 H28 V20', TUR, 1.4), 28, 28),
+    'wait': ([ring(i) for i in range(8)], 16, 16),
+    'progress': ([arrow(ring(i, 24, 24, 5.2, small=True)) for i in range(8)], 3, 2),
+}
+C['all-scroll'] = C['move']
+C['dnd-move'] = C['default']
+C['dnd-copy'] = C['copy']
+C['dnd-link'] = C['alias']
+C['dnd-none'] = C['no-drop']
+C['dnd-ask'] = C['context-menu']
+
+# other names programs ask for, pointing at one of ours
+LINKS = {
+    'default': ['left_ptr', 'arrow', 'top_left_arrow', 'left-arrow', 'x-cursor', 'X_cursor'],
+    'pointer': ['hand', 'hand1', 'hand2', 'pointing_hand', 'e29285e634086352946a0e7090d73106', '9d800788f1b08800ae810202380a0822'],
+    'text': ['xterm', 'ibeam'],
+    'wait': ['watch'],
+    'progress': ['left_ptr_watch', 'half-busy', '3ecb610c1bf2410f44200f48c40d3599', '08e8e1c95fe2fc01f976f1e063a24ccd', '00000000000000020006000e7e9ffc3f'],
+    'crosshair': ['cross', 'tcross', 'cross_reverse', 'diamond_cross', 'target'],
+    'cell': ['plus'],
+    'move': ['fleur', 'size_all', '4498f0e0c1937ffe01fd06f973665830', '9081237383d90e509aa00f00170e968f'],
+    'not-allowed': ['crossed_circle', 'circle', 'forbidden', '03b6e0fcb3499374a867c041f52298f0'],
+    'help': ['question_arrow', 'whats_this', 'left_ptr_help', 'd9ce0ab605698f320427677b458ad60b', '5c6cd98b3f3ebcb1f9c7f1c204630408'],
+    'copy': ['1081e37283d90000800003c07f3ef6bf', '6407b0e94181790501fd1e167b474872', 'b66166c04f8c3109214a4fbd64a50fc8'],
+    'alias': ['link', 'dnd-link', '3085a0e285430894940527032f8b26df', '640fb0e74195791501fd1ed57b41487f', 'a2a266d0498c3104214a47bd64ab0fc8'],
+    'grab': ['openhand', 'hand1', '5aca4d189052212118709018842178c0', '9141b49c8149039304290b508d208c40'],
+    'grabbing': ['closedhand', 'dnd-move', '208530c400c041818281048008011002', 'fcf21c00b30f7e3f83fe0dfd12e71cff'],
+    'ns-resize': ['size_ver', 'sb_v_double_arrow', 'v_double_arrow', 'n-s-resize', 'double_arrow', '00008160000006810000408080010102'],
+    'ew-resize': ['size_hor', 'sb_h_double_arrow', 'h_double_arrow', 'e-w-resize', '028006030e0e7ebffc7f7070c0600140'],
+    'nesw-resize': ['size_bdiag', 'fd_double_arrow', 'fcf1c3c7cd4491d801f1e1c78f100000'],
+    'nwse-resize': ['size_fdiag', 'bd_double_arrow', 'c7088f0f3e6c8088236ef8e1e3e70000'],
+    'col-resize': ['split_h', 'sb_h_double_arrow', '14fef782d02440884392942c11205230'],
+    'row-resize': ['split_v', '2870a09082c103050810ffdffffe0204'],
+    'n-resize': ['top_side'], 's-resize': ['bottom_side'], 'w-resize': ['left_side'], 'e-resize': ['right_side'],
+    'nw-resize': ['top_left_corner', 'ul_angle'], 'ne-resize': ['top_right_corner', 'ur_angle'],
+    'sw-resize': ['bottom_left_corner', 'll_angle'], 'se-resize': ['bottom_right_corner', 'lr_angle'],
+    'context-menu': ['dnd-ask'], 'no-drop': ['dnd-no-drop', 'dnd-none'], 'zoom-in': ['zoom_in'], 'zoom-out': ['zoom_out'],
+    'vertical-text': ['vertical_text'],
+}
+
+def png_rgba(path):
+    """Reads an 8-bit RGBA PNG (what rsvg-convert writes) into rows of bytes, no libraries needed."""
+    data = open(path, 'rb').read()
+    pos, w, h, idat = 8, 0, 0, b''
+    while pos < len(data):
+        n, typ = struct.unpack('>I4s', data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if typ == b'IHDR':
+            w, h, depth, ctype = struct.unpack('>IIBB', body[:10])
+            assert depth == 8 and ctype == 6, 'expected 8-bit RGBA'
+        elif typ == b'IDAT':
+            idat += body
+        pos += 12 + n
+    raw, stride, rows, prev = zlib.decompress(idat), w * 4, [], bytearray(w * 4)
+    for y in range(h):
+        f = raw[y * (stride + 1)]
+        line = bytearray(raw[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - 4] if i >= 4 else 0
+            b = prev[i]
+            c = prev[i - 4] if i >= 4 else 0
+            if f == 1: line[i] = (line[i] + a) & 255
+            elif f == 2: line[i] = (line[i] + b) & 255
+            elif f == 3: line[i] = (line[i] + (a + b) // 2) & 255
+            elif f == 4:
+                p = a + b - c; pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append(bytes(line))
+        prev = line
+    return w, h, rows
+
+def raster(body, size, tmp):
+    svg = os.path.join(tmp, 'c.svg'); png = os.path.join(tmp, 'c.png')
+    open(svg, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 32 32">'
+                         f'{DEFS}<g filter="url(#g)">{body}</g></svg>')
+    subprocess.run(['rsvg-convert', '-w', str(size), '-h', str(size), svg, '-o', png], check=True)
+    w, h, rows = png_rgba(png)
+    px = bytearray()
+    for row in rows:
+        for i in range(0, len(row), 4):
+            r, g, b, a = row[i:i + 4]
+            # Xcursor wants premultiplied ARGB, little-endian
+            px += struct.pack('<I', (a << 24) | ((r * a // 255) << 16) | ((g * a // 255) << 8) | (b * a // 255))
+    return w, h, bytes(px)
+
+def xcursor(frames_by_size, hx, hy, delay=80):
+    chunks = []
+    for size, frames in frames_by_size:
+        for w, h, px in frames:
+            hdr = struct.pack('<9I', 36, 0xfffd0002, size, 1, w, h, min(w - 1, round(hx * size / 32)), min(h - 1, round(hy * size / 32)), delay)
+            chunks.append((size, hdr + px))
+    out = bytearray(struct.pack('<4sIII', b'Xcur', 16, 0x10000, len(chunks)))
+    pos = 16 + 12 * len(chunks)
+    for size, c in chunks:
+        out += struct.pack('<III', 0xfffd0002, size, pos)
+        pos += len(c)
+    for _, c in chunks:
+        out += c
+    return bytes(out)
+
+if __name__ == '__main__':
+    cdir = os.path.join(OUT, 'cursors')
+    os.makedirs(cdir, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        for name, (body, hx, hy) in C.items():
+            frames = body if isinstance(body, list) else [body]
+            data = xcursor([(s, [raster(f, s, tmp) for f in frames]) for s in SIZES], hx, hy)
+            open(os.path.join(cdir, name), 'wb').write(data)
+    for target, names in LINKS.items():
+        for n in names:
+            p = os.path.join(cdir, n)
+            if not os.path.lexists(p):
+                os.symlink(target, p)
+    with open(os.path.join(OUT, 'index.theme'), 'w') as f:
+        f.write('[Icon Theme]\nName=Petrel Cursors\nComment=PETREL console cursors (bureau-theme.sh v7.4)\nInherits=Adwaita\n')
+    print(len(C))
+PY
+    then
+      gsettings set org.gnome.desktop.interface cursor-theme 'Petrel-Cursors'
+      ok "Petrel cursors on (new windows pick them up; everything does after logging back in)"
+    else
+      warn "Couldn't draw the cursors; keeping the standard ones."
+    fi
+  else
+    warn "rsvg-convert is missing, so the cursors stay standard (install librsvg2-tools and re-run)"
+  fi
 else
   gsettings reset org.gnome.desktop.interface icon-theme
+  gsettings reset org.gnome.desktop.interface cursor-theme
+  if [[ -d "$CURSOR_DIR" ]]; then remove_dir "$CURSOR_DIR"; fi
 fi
 
 # ----------------------------------------------------------------------------- terminal

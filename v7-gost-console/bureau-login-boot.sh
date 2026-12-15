@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-login-boot.sh  (v7, PETREL)  -  boot screen, disk unlock, pre-login clock screen and login screen
+#  bureau-login-boot.sh  (v7.4, PETREL)  -  boot screen, disk unlock, pre-login clock screen and login screen
 #
 #  BOOT    A plain text-mode start-up on an equipment console: in slanted fixed-width GOST on
 #          warm black, the checks type out line by line (firmware, processor, memory, graphics,
 #          storage, system, services, display - read from this laptop when you run the script)
 #          and are marked OK as boot progress passes them. Then the last lines draw the
 #          two-bird emblem in ASCII, and PETREL-4 READY with a blinking cursor.
+#  OFF     At shutdown and restart: a short power-down checklist (session closed, services
+#          stopped, storage synced, volume locked, power off), then the picture collapses to a
+#          bright line and a dot that fades, like an old tube set switching off.
 #  UNLOCK  The disk key is asked for in a framed STORAGE ACCESS panel under the log: volume,
 #          state LOCKED, ENTER KEY TO DECRYPT and a field of asterisks with the cursor. When
 #          the key is taken it reads UNLOCKED / KEY ACCEPTED for a moment, then the log carries on.
@@ -59,6 +62,7 @@ GDM_ASSETS="/usr/local/share/bureau"
 SYS_FONTS="/usr/local/share/fonts/opengost"
 GDM_EXT="/usr/share/gnome-shell/extensions/petrel-lock@kell.local"
 GDM_CONSOLE="/usr/share/gnome-shell/extensions/petrel-console@kell.local"
+SYS_CURSORS="/usr/share/icons/Petrel-Cursors"
 THEMES="$HOME/.themes"
 START_MARK="/* BUREAU-LOGIN-START */"
 END_MARK="/* BUREAU-LOGIN-END */"
@@ -221,6 +225,7 @@ if [[ "$MODE" == undo ]]; then
   if [[ -d "$GDM_ASSETS" ]]; then sudo rm -r -- "${GDM_ASSETS:?}"; fi
   if [[ -d "$GDM_EXT" ]]; then sudo rm -r -- "${GDM_EXT:?}"; fi
   if [[ -d "$GDM_CONSOLE" ]]; then sudo rm -r -- "${GDM_CONSOLE:?}"; fi
+  if [[ -d "$SYS_CURSORS" ]]; then sudo rm -r -- "${SYS_CURSORS:?}"; fi
   if [[ -d "$SYS_FONTS" ]]; then sudo rm -r -- "${SYS_FONTS:?}"; sudo fc-cache -f >/dev/null 2>&1 || true; fi
   for t in Bureau-Day Bureau-Night; do
     f="$THEMES/$t/gnome-shell/gnome-shell.css"
@@ -389,17 +394,39 @@ svg("keybox", kw, KH, "".join(box))
 svg("keystate", 14 * CW, LH, r(0, 0, 14 * CW, LH, BG) + t(0, BASE, "UNLOCKED", TUR))
 svg("keymsg", 30 * CW, LH, r(0, 0, 30 * CW, LH, BG) + t(0, BASE, "KEY ACCEPTED", TUR))
 svg("star", CW, LH, t(0, BASE, "*", HI))
-open(os.path.join(d, "layout.txt"), "w").write(f"{len(ENTRIES)} {len(ART)} {CW:.3f} {LH} {AW:.1f} {KW}\n")
+# the power-down sequence (shutdown and restart): a short checklist, then the picture collapses
+# to a line and a dot, like an old tube display being switched off
+SD = [("SESSION", "CLOSED"), ("SERVICES", "STOPPED"), ("STORAGE", "SYNCED")] + ([("VOLUME", "LOCKED")] if crypt else [])
+SDC = 44
+for i, (en, st) in enumerate(SD):
+    body = f"{en:<11}"
+    body = body + "." * (SDC - len(body) - 1) + " "
+    svg(f"sd{i}", (SDC + 1) * CW, LH, t(0, BASE, body[:11], INK) + t(11 * CW, BASE, body[11:], SOFT))
+    svg(f"sds{i}", (len(st) + 2) * CW, LH, t(0, BASE, st, TUR))
+for mode, en, st in (("off", "POWER", "OFF"), ("rb", "RESTART", "NOW")):
+    body = f"{en:<11}" + "." * (SDC - 12) + " "
+    svg(f"sdlast_{mode}", (SDC + 1) * CW, LH, t(0, BASE, body[:11], INK) + t(11 * CW, BASE, body[11:], SOFT))
+    svg(f"sdlasts_{mode}", (len(st) + 2) * CW, LH, t(0, BASE, st, HI))
+for mode, title in (("off", "PETREL-4 POWER-DOWN SEQUENCE"), ("rb", "PETREL-4 RESTART SEQUENCE")):
+    svg(f"sdhead_{mode}", (SDC + 8) * CW, LH * 2, t(0, BASE, title, HI) + r(0, LH + 6, (SDC + 7) * CW, 1, DIM))
+# the beam: a soft bright bar (scaled at run time) and the last dot
+svg("beam", 64, 32, '<defs><linearGradient id="v" x1="0" y1="0" x2="0" y2="1">'
+    '<stop offset="0" stop-color="#F4C878" stop-opacity="0"/><stop offset="0.5" stop-color="#FFF1D0" stop-opacity="1"/>'
+    '<stop offset="1" stop-color="#F4C878" stop-opacity="0"/></linearGradient></defs><rect width="64" height="32" fill="url(#v)"/>')
+svg("dot", 40, 40, '<defs><radialGradient id="g"><stop offset="0" stop-color="#FFF6E0"/><stop offset="0.25" stop-color="#F4C878" stop-opacity="0.9"/>'
+    '<stop offset="1" stop-color="#E6A64C" stop-opacity="0"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#g)"/>')
+open(os.path.join(d, "layout.txt"), "w").write(f"{len(ENTRIES)} {len(ART)} {CW:.3f} {LH} {AW:.1f} {KW} {len(SD)}\n")
 PY
   for f in "$A"/*.svg; do render "$f" -o "${f%.svg}.png"; done
   rm -f -- "${A:?}"/*.svg "$A/emblem.txt"
-  read -r N_ENTRIES N_ART CHAR_W LINE_H ART_W KEY_COLS < "$A/layout.txt"
+  read -r N_ENTRIES N_ART CHAR_W LINE_H ART_W KEY_COLS N_SD < "$A/layout.txt"
   rm -f -- "$A/layout.txt"
 
   cat > "$A/bureau.script" <<PLY
-# PETREL boot screen (bureau-login-boot.sh v7): a plain text-mode start-up on a console. Checks type
+# PETREL boot screen (bureau-login-boot.sh v7.4): a plain text-mode start-up on a console. Checks type
 # out line by line and are marked OK as boot progress passes them; the disk key is asked for in a
-# framed panel; then the emblem draws itself in ASCII.
+# framed panel; then the emblem draws itself in ASCII. At shutdown and restart it runs a short
+# power-down checklist instead, and the picture collapses to a line and a dot like an old tube set.
 Window.SetBackgroundTopColor(0.051, 0.043, 0.035);
 Window.SetBackgroundBottomColor(0.051, 0.043, 0.035);
 n_entries = $N_ENTRIES;
@@ -408,6 +435,7 @@ char_w = $CHAR_W;
 line_h = $LINE_H;
 art_w = $ART_W;
 key_cols = $KEY_COLS;
+n_sd = $N_SD;
 PLY
   cat >> "$A/bureau.script" <<'PLY'
 W = Window.GetWidth();
@@ -519,9 +547,129 @@ fun hide_keybox()
     while (i < max_stars) { star[i].SetOpacity(0); i = i + 1; }
   }
 
+# ---------------------------------------------------------------- power-down (shutdown, restart)
+mode = Plymouth.GetMode();
+powering_down = 0;
+if (mode == "shutdown" || mode == "reboot") { powering_down = 1; }
+if (mode == "reboot") { sdm = "rb"; } else { sdm = "off"; }
+if (powering_down == 1)
+  {
+    sd_top = Y0 + Math.Int(H * 0.38);
+    sd_left = X0 + Math.Int(W * 0.5) - Math.Int(22 * char_w);
+    sdn = 0;
+    sdl[sdn] = make_line("sdhead_" + sdm + ".png", sd_left, sd_top);
+    sdn = sdn + 1;
+    i = 0;
+    while (i <= n_sd)
+      {
+        if (i < n_sd) { nm = "sd" + i + ".png"; st = "sds" + i + ".png"; } else { nm = "sdlast_" + sdm + ".png"; st = "sdlasts_" + sdm + ".png"; }
+        sdl[sdn] = make_line(nm, sd_left, sd_top + (2 + i) * line_h);
+        sdst[sdn] = Sprite(Image(st));
+        sdst[sdn].SetPosition(sd_left + sdl[sdn].w, sd_top + (2 + i) * line_h, 2);
+        sdst[sdn].SetOpacity(0);
+        sddone[sdn] = -1;
+        sdn = sdn + 1;
+        i = i + 1;
+      }
+    beam_image = Image("beam.png");
+    beam = Sprite();
+    beam.SetZ(50);
+    dot = Sprite(Image("dot.png"));
+    dot.SetZ(51);
+    dot.SetOpacity(0);
+    dot.SetPosition(X0 + Math.Int(W / 2) - 20, Y0 + Math.Int(H / 2) - 20, 51);
+    sdc = 0;          # line being typed
+    sdt = 0;          # pixels of it shown
+    collapse = -1;    # tick the collapse began
+  }
+
+fun power_down_refresh()
+  {
+    # type the checklist quickly; each status lights a moment after its line
+    if (sdc < sdn)
+      {
+        l = sdl[sdc];
+        if (sdt == 0) { l.sprite.SetOpacity(1); l.mask.SetOpacity(1); }
+        sdt = sdt + 5 * char_w;
+        if (sdt >= l.w)
+          {
+            l.mask.SetOpacity(0);
+            sddone[sdc] = ticks;
+            sdc = sdc + 1;
+            sdt = 0;
+          }
+        else
+          {
+            l.mask.SetImage(mask_image.Scale(l.w - sdt, l.h));
+            l.mask.SetX(l.x + sdt);
+            cursor.SetPosition(l.x + sdt, l.y, 20);
+          }
+      }
+    i = 1;
+    while (i < sdn)
+      {
+        if (sddone[i] >= 0 && ticks - sddone[i] > 8 && collapse < 0) { sdst[i].SetOpacity(1); }
+        i = i + 1;
+      }
+    if (Math.Int(ticks / 25) % 2 == 0 && collapse < 0) { cursor.SetOpacity(1); } else { cursor.SetOpacity(0); }
+    if (collapse < 0 && sdc >= sdn && ticks - sddone[sdn - 1] > 30) { collapse = ticks; }
+    if (collapse >= 0) { collapse_step(ticks - collapse); }
+  }
+
+# the collapse: the text fades as a bright band squeezes to a line, the line to a dot, the dot fades
+fun collapse_step(k)
+  {
+    cx = X0 + Math.Int(W / 2);
+    cy = Y0 + Math.Int(H / 2);
+    if (k <= 18)
+      {
+        f = k / 18;
+        i = 0;
+        while (i < sdn)
+          {
+            sdl[i].sprite.SetOpacity(1 - f);
+            if (i > 0) { if (sddone[i] >= 0) { sdst[i].SetOpacity(1 - f); } }
+            i = i + 1;
+          }
+        bh = Math.Int(H * 0.6 * (1 - f) + 4);
+        beam.SetImage(beam_image.Scale(W, bh));
+        beam.SetPosition(X0, cy - Math.Int(bh / 2), 50);
+        beam.SetOpacity(0.35 + 0.65 * f);
+      }
+    else if (k <= 34)
+      {
+        f = (k - 18) / 16;
+        bw = Math.Int(W * (1 - f) + 8);
+        beam.SetImage(beam_image.Scale(bw, 4));
+        beam.SetPosition(cx - Math.Int(bw / 2), cy - 2, 50);
+        if (k > 28) { dot.SetOpacity((k - 28) / 6); }
+      }
+    else if (k <= 80)
+      {
+        beam.SetOpacity(0);
+        dot.SetOpacity(1 - (k - 34) / 46);
+      }
+    else
+      {
+        dot.SetOpacity(0);
+      }
+  }
+
 fun refresh_callback()
   {
     ticks = ticks + 1;
+    if (powering_down == 1)
+      {
+        power_down_refresh();
+      }
+    else
+      {
+        boot_refresh();
+      }
+  }
+
+fun boot_refresh()
+  {
     if (current < n && asking == 0)
       {
         l = lines[current];
@@ -786,6 +934,16 @@ CSS
   sudo restorecon -R "$GDM_CONSOLE" 2>/dev/null || true
   sudo rm -f -- "$GDM_ASSETS/petrel-lock.png" "$GDM_ASSETS/login-plate.png"
 
+  # The PETREL cursors on the login screen too (made by bureau-theme.sh)
+  CURSOR_LINE=""
+  if [[ -d "$HOME/.local/share/icons/Petrel-Cursors/cursors" ]]; then
+    if [[ -d "$SYS_CURSORS" ]]; then sudo rm -r -- "${SYS_CURSORS:?}"; fi
+    sudo cp -r "$HOME/.local/share/icons/Petrel-Cursors" "$SYS_CURSORS"
+    sudo chmod -R a+rX "$SYS_CURSORS"
+    sudo restorecon -R "$SYS_CURSORS" 2>/dev/null || true
+    CURSOR_LINE="cursor-theme='Petrel-Cursors'"
+  fi
+
   # Settings for the login screen (the supported way: GDM's own settings database)
   sudo mkdir -p /etc/dconf/db/gdm.d
   sudo tee "$GDM_DCONF" >/dev/null <<DCONF
@@ -796,6 +954,7 @@ accent-color='orange'
 clock-format='24h'
 font-name='$GOST_FAMILY 11'
 monospace-font-name='$MONO_FAMILY 11'
+$CURSOR_LINE
 
 [org/gnome/login-screen]
 logo=''
