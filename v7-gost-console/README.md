@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.6 — see the notes for each version below._
+_Current: v7.7 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -54,6 +54,10 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.7
+
+- **SolidCraft** icon: a solid block with a bored hole, under `ai.storyteller.solidcraft`, matched like the other Craft apps.
 
 ## v7.6
 

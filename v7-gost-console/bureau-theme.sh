@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7.6, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.7, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -3217,6 +3217,7 @@ G = {
  'SoundCraft': 'M4 24h4 M10 18v12 M15 12v24 M20 20v8 M25 7v34 M30 15v18 M35 20v8 M40 22v4 M40 24h4',
  'DeckCraft': 'M6 8h36v24H6z M24 32v6 M16 42l8-4 8 4 M11 27l8-8 6 6 5-5 7 7',
  'CADCraft': 'M10 10h20l8 8v16H10z M10 41h28 M10 38v6 M38 38v6 M24 22a4 4 0 1 0 0.01 0 M30 10v8h8',
+ 'SolidCraft': 'M24 6l16 9v18l-16 9-16-9V15z M8 15l16 9 16-9 M24 24v18 M18 15a6 3 0 1 0 12 0a6 3 0 1 0-12 0 M18 15v5 M30 15v5',
  'GridCraft': 'M6 8h36v32H6z M6 16h36 M6 24h36 M6 32h36 M16 8v32 M29 8v32',
  'Web': 'M24 6a18 18 0 1 0 0.01 0 M30 18l-4 8-8 4 4-8z M24 6v4 M24 38v4 M6 24h4 M38 24h4',
  'Thunderbird': 'M6 12h36v24H6z M6 12l18 14 18-14',
@@ -3374,6 +3375,7 @@ NAMES = {
     'SoundCraft': ['ai.storyteller.soundcraft', 'soundcraft', 'petrel-soundcraft'],
     'DeckCraft': ['ai.storyteller.deckcraft', 'deckcraft', 'petrel-deckcraft'],
     'CADCraft': ['ai.storyteller.cadcraft', 'cadcraft', 'petrel-cadcraft'],
+    'SolidCraft': ['ai.storyteller.solidcraft', 'solidcraft', 'petrel-solidcraft'],
     'GridCraft': ['ai.storyteller.gridcraft', 'gridcraft', 'petrel-gridcraft'],
     'Web': ['org.gnome.Epiphany', 'epiphany', 'web-browser'],
     'Thunderbird': ['org.mozilla.Thunderbird', 'thunderbird', 'net.thunderbird.Thunderbird'],
@@ -3438,6 +3440,7 @@ DISCOVER = {
     'SoundCraft': r'(?i)ai\.storyteller\.soundcraft|^soundcraft|SoundCraft',
     'DeckCraft': r'(?i)ai\.storyteller\.deckcraft|^deckcraft|DeckCraft',
     'CADCraft': r'(?i)ai\.storyteller\.cadcraft|^cadcraft|CADCraft',
+    'SolidCraft': r'(?i)ai\.storyteller\.solidcraft|^solidcraft|SolidCraft',
     'GridCraft': r'(?i)ai\.storyteller\.gridcraft|^gridcraft|GridCraft',
     'Web': r'Epiphany',
     'Thunderbird': r'[Tt]hunderbird',
@@ -3473,7 +3476,7 @@ DISCOVER = {
 }
 # your own apps: also matched by their Name=, and if they point at a picture file instead of an
 # icon name, a copy of their launcher is made in ~/.local/share/applications that asks for ours
-OWN_APPS = {'Tubecam': 'petrel-tubecam', 'Relief Studio': 'petrel-relief-studio', 'ArtCraft Launcher': 'petrel-artcraft-launcher', 'PhotoCraft': 'petrel-photocraft', 'VectorCraft': 'petrel-vectorcraft', 'FilmCraft': 'petrel-filmcraft', 'LightCraft': 'petrel-lightcraft', 'PdfCraft': 'petrel-pdfcraft', 'EffectCraft': 'petrel-effectcraft', 'DesignCraft': 'petrel-designcraft', 'FigCraft': 'petrel-figcraft', 'WordCraft': 'petrel-wordcraft', 'SoundCraft': 'petrel-soundcraft', 'DeckCraft': 'petrel-deckcraft', 'CADCraft': 'petrel-cadcraft', 'GridCraft': 'petrel-gridcraft'}
+OWN_APPS = {'Tubecam': 'petrel-tubecam', 'Relief Studio': 'petrel-relief-studio', 'ArtCraft Launcher': 'petrel-artcraft-launcher', 'PhotoCraft': 'petrel-photocraft', 'VectorCraft': 'petrel-vectorcraft', 'FilmCraft': 'petrel-filmcraft', 'LightCraft': 'petrel-lightcraft', 'PdfCraft': 'petrel-pdfcraft', 'EffectCraft': 'petrel-effectcraft', 'DesignCraft': 'petrel-designcraft', 'FigCraft': 'petrel-figcraft', 'WordCraft': 'petrel-wordcraft', 'SoundCraft': 'petrel-soundcraft', 'DeckCraft': 'petrel-deckcraft', 'CADCraft': 'petrel-cadcraft', 'SolidCraft': 'petrel-solidcraft', 'GridCraft': 'petrel-gridcraft'}
 
 PLACES = {
     'folder': folder(), 'folder-documents': folder('M22 26h14 M22 31h14 M22 36h9'),
@@ -3627,7 +3630,7 @@ PY
   command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -f -t -q "$ICON_DIR" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface icon-theme 'Petrel'
   update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
-  ok "Petrel lit display icons on: 86 apps (ArtCraft suite, Web, Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
+  ok "Petrel lit display icons on: 87 apps (ArtCraft suite, Web, Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
 
   # cursors: dark glass with a lit amber edge, a gun-sight crosshair, a ring of lamps when busy
   if command -v rsvg-convert >/dev/null; then
