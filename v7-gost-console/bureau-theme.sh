@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7.4, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.5, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -576,7 +576,7 @@ mkdir -p "$THEMES/$SHELL_THEME/gnome-shell"
 lock_import=""
 if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import='@import url("lockscreen.css");'; fi
 {
-  echo "/* bureau-theme.sh v7.1 (PETREL) */"
+  echo "/* bureau-theme.sh v7.5 (PETREL) */"
   echo '@import url("resource:///org/gnome/shell/theme/gnome-shell-dark.css");'
   [[ -n "$lock_import" ]] && echo "$lock_import"
   echo "stage { font-family: \"$GOST_FAMILY\", sans-serif; }"
@@ -759,8 +759,29 @@ if [[ -f "$THEMES/$SHELL_THEME/gnome-shell/lockscreen.css" ]]; then lock_import=
 .slider { -barlevel-active-background-color: #55B3A8; }
 .osd-window .level { -barlevel-active-background-color: #55B3A8; }
 .petrel-row-dots { color: #24403C; }
+
+/* v7.5: the dash. No grey rounded boxes behind the icons - the icons are their own lit windows.
+   Hover and the open app grid get a thin square frame instead. */
+#dash .dash-item-container > StButton, #dash .dash-item-container .overview-tile, #dash .show-apps,
+#dash .overview-tile .overview-icon, #dash .show-apps .overview-icon, #dash .app-well-app .overview-icon,
+.dash-item-container .overview-tile, .dash-item-container .show-apps, .show-apps .overview-icon {
+  background-color: transparent; background-gradient-direction: none; border-radius: 0; box-shadow: none; border: none;
+}
+#dash .dash-item-container > StButton:hover .overview-icon, #dash .overview-tile:hover .overview-icon, #dash .show-apps:hover .overview-icon,
+#dash .dash-item-container > StButton:focus .overview-icon, #dash .overview-tile:focus .overview-icon, #dash .show-apps:focus .overview-icon {
+  background-color: rgba(217, 147, 74, 0.06); box-shadow: inset 0 0 0 1px #4A3320;
+}
+#dash .show-apps:checked .overview-icon, .show-apps:checked .overview-icon { background-color: rgba(85, 179, 168, 0.08); box-shadow: inset 0 0 0 1px #3E8E87; }
+/* the app grid key: GNOME's white dots are hidden and our lamp bank drawn in their place */
+#dash .show-apps .overview-icon, .show-apps .overview-icon {
+  background-image: url("petrel-show-apps.svg"); background-size: contain; background-repeat: no-repeat; background-position: center;
+}
+#dash .show-apps StIcon, .show-apps .overview-icon StIcon, .show-apps-icon { color: transparent; icon-shadow: none; }
 CSS
 } > "$THEMES/$SHELL_THEME/gnome-shell/gnome-shell.css"
+cat > "$THEMES/$SHELL_THEME/gnome-shell/petrel-show-apps.svg" <<'SVG'
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><pattern id="mesh" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0.5H4M0.5 0V4" stroke="#000" stroke-width="1" stroke-opacity="0.45"/></pattern><radialGradient id="lamp" cx="0.5" cy="0.5" r="0.6"><stop offset="0" stop-color="#E6A64C" stop-opacity="0.16"/><stop offset="0.7" stop-color="#E6A64C" stop-opacity="0.04"/><stop offset="1" stop-color="#E6A64C" stop-opacity="0"/></radialGradient><filter id="bloom" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="w"/><feColorMatrix in="w" type="matrix" values="1 0 0 0 0  0 0.75 0 0 0  0 0 0.45 0 0  0 0 0 0.55 0" result="wide"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.4" result="t"/><feColorMatrix in="t" type="matrix" values="1 0 0 0 0.05  0 1 0 0 0.03  0 0 1 0 0  0 0 0 0.9 0" result="tight"/><feMerge><feMergeNode in="wide"/><feMergeNode in="tight"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.9  0 0 0 0 0.6  0 0 0 0 0.3  0 0 0 0.09 0"/></filter></defs><rect x="10" y="10" width="108" height="108" fill="#0B0907"/><rect x="10" y="10" width="108" height="108" fill="url(#lamp)"/><rect x="10" y="10" width="108" height="108" filter="url(#grain)"/><rect x="10.75" y="10.75" width="106.5" height="106.5" fill="none" stroke="#4A3320" stroke-width="1.5"/><g filter="url(#bloom)"><rect x="34" y="34" width="16" height="16" fill="#E6B65C"/><rect x="56" y="34" width="16" height="16" fill="#E6B65C"/><rect x="78" y="34" width="16" height="16" fill="#E6B65C"/><rect x="34" y="56" width="16" height="16" fill="#E6B65C"/><rect x="56" y="56" width="16" height="16" fill="#F6CE7E"/><rect x="78" y="56" width="16" height="16" fill="#E6B65C"/><rect x="34" y="78" width="16" height="16" fill="#E6B65C"/><rect x="56" y="78" width="16" height="16" fill="#E6B65C"/><rect x="78" y="78" width="16" height="16" fill="#E6B65C"/></g><rect x="10" y="10" width="108" height="108" fill="url(#mesh)"/></svg>
+SVG
 rm -f -- "$THEMES/$SHELL_THEME/gnome-shell/emblem-amber.svg"
 ext_list add "$USER_THEME_UUID"
 gsettings set org.gnome.shell disable-user-extensions false

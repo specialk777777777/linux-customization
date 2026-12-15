@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.4 — see the notes for each version below._
+_Current: v7.5 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -53,6 +53,11 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.5
+
+- **Dash:** no grey rounded boxes behind the icons, since each icon is already its own lit window. Hover and focus get a thin square frame instead, and the open app grid gets a blue-green one.
+- **App grid key:** GNOME's white dots are replaced by a lit 3 × 3 bank of square lamps, the middle one brighter.
 
 ## v7.4
 
