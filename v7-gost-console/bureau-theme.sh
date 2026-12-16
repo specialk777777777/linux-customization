@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7.7, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.8, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -3968,7 +3968,10 @@ ok "Prompt: [time]─[folder] (branch) ✕ error ▶ ; block cursor (open a new 
 if (( WANT_SOUNDS )); then
   step "8b. Sounds"
   python3 - "$SOUND_DIR" <<'PY'
-"""Petrel sound theme: original, synthesized, quiet system sounds.
+"""PETREL sound theme (bureau-theme.sh v7.8): a Soviet equipment console, all original and synthesized.
+Warm square-wave panel buzzers instead of bells, 1 kHz pips like a radio time signal, relays and
+heavy toggle switches with a little spring ring, 50 Hz transformer hum swelling and dying away, a
+cloth-shutter camera, teleprinter chatter, and a CRT degauss thunk when the console comes on.
 Usage: python3 sounds.py <theme-dir>   (writes index.theme and stereo/*.wav)"""
 import math
 import os
@@ -3978,47 +3981,82 @@ import sys
 import wave
 
 RATE = 44100
-rnd = random.Random(1957)
+rnd = random.Random(1961)
+TAU = 2 * math.pi
 
 
 def silence(sec):
     return [0.0] * int(RATE * sec)
 
 
-def tone(freq, sec, amp=0.5, attack=0.004, decay=None, freq_end=None, partials=((1, 1.0),)):
-    """Sine tone with soft attack and exponential decay; optional glide and overtones."""
+def env_ad(i, n, attack, decay):
+    t = i / RATE
+    return min(1.0, t / attack) * math.exp(-t / decay) if decay else min(1.0, t / attack)
+
+
+def square(freq, sec, amp=0.3, attack=0.003, decay=None, freq_end=None, top=5200, release=0.012):
+    """A warm square wave: odd harmonics only up to `top` Hz, like a panel buzzer behind a grille."""
     n = int(RATE * sec)
-    decay = decay or sec / 4
-    out, phase = [], [0.0] * len(partials)
+    out, phase = [], 0.0
     for i in range(n):
-        t = i / RATE
-        f = freq if freq_end is None else freq + (freq_end - freq) * (i / n)
-        env = min(1.0, t / attack) * math.exp(-t / decay)
+        f = freq if freq_end is None else freq * (freq_end / freq) ** (i / n)
+        phase += TAU * f / RATE
+        v, k = 0.0, 1
+        while k * f < top:
+            v += math.sin(k * phase) / k
+            k += 2
+        e = env_ad(i, n, attack, decay)
+        if i > n - RATE * release:                # soft key-off
+            e *= (n - i) / (RATE * release)
+        out.append(amp * e * v * 0.85)
+    return out
+
+
+def sine(freq, sec, amp=0.3, attack=0.004, decay=None, freq_end=None, partials=((1, 1.0),), release=0.015):
+    n = int(RATE * sec)
+    out, ph = [], [0.0] * len(partials)
+    for i in range(n):
+        f = freq if freq_end is None else freq * (freq_end / freq) ** (i / n)
         v = 0.0
-        for k, (mult, gain) in enumerate(partials):
-            phase[k] += 2 * math.pi * f * mult / RATE
-            v += gain * math.sin(phase[k])
-        out.append(amp * env * v)
+        for k, (m, g) in enumerate(partials):
+            ph[k] += TAU * f * m / RATE
+            v += g * math.sin(ph[k])
+        e = env_ad(i, n, attack, decay)
+        if i > n - RATE * release:
+            e *= (n - i) / (RATE * release)
+        out.append(amp * e * v)
     return out
 
 
-def click(sec=0.012, amp=0.6, bright=0.5):
-    """Filtered noise burst: relay contacts, shutter blades, detents."""
+def noise(sec, amp=0.5, bright=0.5, decay=None):
+    """Filtered noise burst with a fast decay: contacts, blades, paper."""
     n, out, last = int(RATE * sec), [], 0.0
+    decay = decay or sec / 4
     for i in range(n):
-        x = rnd.uniform(-1, 1)
-        last = last + bright * (x - last)          # one-pole low-pass
-        out.append(amp * last * math.exp(-i / (n / 4)))
+        last += bright * (rnd.uniform(-1, 1) - last)
+        out.append(amp * last * math.exp(-(i / RATE) / decay))
     return out
 
 
-def thump(freq=90, sec=0.06, amp=0.5):
-    return tone(freq, sec, amp, attack=0.002, decay=sec / 3)
+def clack(amp=0.55, body=95, bright=0.45):
+    """A heavy relay or toggle switch: contact snap plus a low body knock."""
+    return mix(noise(0.016, amp, bright, 0.004), sine(body, 0.07, amp * 0.7, attack=0.001, decay=0.018),
+               at(0.004, noise(0.01, amp * 0.5, 0.8, 0.002)))
+
+
+def hum(sec, amp=0.2, attack=0.2, decay=None, f_end=None, base=50.0):
+    """Transformer hum on 50 Hz mains: the fundamental with its strong 100 and 150 Hz partials."""
+    return sine(base, sec, amp, attack=attack, decay=decay, freq_end=f_end,
+                partials=((1, 0.6), (2, 1.0), (3, 0.45), (4, 0.2), (6, 0.08)), release=0.05)
 
 
 def mix(*tracks):
     n = max(len(t) for t in tracks)
-    return [sum(t[i] for t in tracks if i < len(t)) for i in range(n)]
+    out = [0.0] * n
+    for t in tracks:
+        for i, v in enumerate(t):
+            out[i] += v
+    return out
 
 
 def seq(*parts):
@@ -4032,46 +4070,87 @@ def at(offset, track):
     return silence(offset) + track
 
 
-BELL = ((1, 1.0), (2.76, 0.18), (5.4, 0.06))   # slightly metallic overtones
+def spring(track, mix_amt=0.16, tail=0.25):
+    """A small spring-reverb ring, like the speaker in a metal cabinet."""
+    x = track + silence(tail)
+    out = list(x)
+    for delay, fb, g in ((0.0297, 0.42, 1.0), (0.0371, 0.38, 0.8), (0.0411, 0.33, 0.6)):
+        d = int(RATE * delay)
+        buf = [0.0] * len(x)
+        lp = 0.0
+        for i in range(len(x)):
+            fbv = buf[i - d] if i >= d else 0.0
+            lp += 0.35 * (fbv - lp)                # darken each echo
+            buf[i] = x[i] + fb * lp
+            out[i] += mix_amt * g * lp
+    return out
+
+
+def pips(freq, n, on=0.06, off=0.06, amp=0.22, last=None):
+    """Time-signal pips; `last` makes the final one longer."""
+    parts = []
+    for k in range(n):
+        d = last if (last and k == n - 1) else on
+        parts += sine(freq, d, amp, attack=0.003, decay=None, release=0.008)
+        if k < n - 1:
+            parts += silence(off)
+    return parts
+
 
 SOUNDS = {
-    # control-room annunciator: two descending tones
-    "bell-window-system": mix(tone(1318.5, 0.45, 0.32, decay=0.14, partials=BELL),
-                              at(0.11, tone(987.8, 0.5, 0.3, decay=0.18, partials=BELL))),
-    # notification: three short pips
-    "message-new-instant": seq(tone(1760, 0.07, 0.18, decay=0.03), silence(0.04),
-                               tone(1760, 0.07, 0.18, decay=0.03), silence(0.04), tone(2093, 0.09, 0.18, decay=0.04)),
-    # USB in: relay clack, then a rising tone
-    "device-added": mix(click(0.014, 0.5, 0.35), thump(110, 0.05, 0.35),
-                        at(0.05, tone(660, 0.22, 0.22, decay=0.09, freq_end=880, partials=BELL))),
-    # USB out: relay clack, then a falling tone
-    "device-removed": mix(click(0.014, 0.5, 0.35), thump(100, 0.05, 0.35),
-                          at(0.05, tone(880, 0.22, 0.22, decay=0.09, freq_end=620, partials=BELL))),
-    # charger in / out: transformer hum swelling up or dying away, with a contact click
-    "power-plug": mix(click(0.01, 0.4, 0.4), at(0.01, tone(100, 0.35, 0.22, attack=0.12, decay=0.2, partials=((1, 1), (2, .5), (3, .25)))),
-                      at(0.12, tone(1046.5, 0.2, 0.14, decay=0.08))),
-    "power-unplug": mix(click(0.01, 0.4, 0.4), at(0.01, tone(100, 0.35, 0.22, decay=0.08, freq_end=60, partials=((1, 1), (2, .5), (3, .25)))),
-                        at(0.06, tone(784, 0.18, 0.12, decay=0.06))),
-    # screenshot: two shutter blades
-    "screen-capture": seq(click(0.018, 0.55, 0.6), silence(0.045), click(0.022, 0.45, 0.45)),
-    # volume: rotary switch detent
-    "audio-volume-change": mix(click(0.006, 0.45, 0.7), thump(1800, 0.012, 0.12)),
-    # emptying the bin: paper slide falling away
-    "trash-empty": mix(*[at(i * 0.03, click(0.05, 0.45 - i * 0.05, 0.25 - i * 0.03)) for i in range(6)]),
-    # warning (low battery etc.): two low pips
-    "dialog-warning": seq(tone(440, 0.14, 0.26, decay=0.06, partials=BELL), silence(0.06), tone(440, 0.14, 0.26, decay=0.06, partials=BELL)),
-    # task complete: rising fifth
-    "complete": mix(tone(880, 0.25, 0.22, decay=0.1, partials=BELL), at(0.09, tone(1318.5, 0.32, 0.22, decay=0.14, partials=BELL))),
-    # login: relay click, then a slow chord swell - "systems online"
-    "desktop-login": mix(click(0.016, 0.45, 0.35), thump(80, 0.08, 0.3),
-                         at(0.08, tone(220, 1.6, 0.12, attack=0.45, decay=0.7, partials=((1, 1), (2, .3)))),
-                         at(0.2, tone(329.6, 1.5, 0.1, attack=0.45, decay=0.7)),
-                         at(0.32, tone(440, 1.4, 0.09, attack=0.45, decay=0.7)),
-                         at(0.62, tone(1318.5, 0.5, 0.05, decay=0.2, partials=BELL))),
+    # panel buzzer: two square tones, high then low
+    "bell-window-system": spring(seq(square(988, 0.11, 0.24, decay=None), silence(0.02), square(740, 0.16, 0.24, decay=0.2))),
+    # incoming message: two short 1 kHz pips and a longer higher one, like a time signal
+    "message-new-instant": spring(seq(pips(1000, 2, 0.05, 0.07, 0.2), silence(0.07), sine(1500, 0.12, 0.2, release=0.02))),
+    # device in: toggle switch thrown, then a two-step rising buzzer
+    "device-added": spring(mix(clack(0.55, 100), at(0.07, seq(square(523, 0.07, 0.17), square(784, 0.11, 0.17, decay=0.15))))),
+    # device out: toggle back, two-step falling buzzer
+    "device-removed": spring(mix(clack(0.5, 90), at(0.07, seq(square(784, 0.07, 0.17), square(523, 0.11, 0.17, decay=0.15))))),
+    # charger in: contactor closes, the transformer hums up, a short ready pip
+    "power-plug": spring(mix(clack(0.55, 85), at(0.01, hum(0.55, 0.26, attack=0.18, decay=0.35)),
+                             at(0.32, sine(1000, 0.08, 0.14, release=0.02)))),
+    # charger out: the hum winds down in pitch and dies, contactor opens
+    "power-unplug": spring(mix(hum(0.5, 0.26, attack=0.01, decay=0.16, f_end=34), at(0.02, clack(0.45, 80)))),
+    # screenshot: a cloth focal-plane shutter - first curtain, second curtain, spring rattle
+    "screen-capture": mix(noise(0.022, 0.5, 0.55, 0.006), at(0.004, sine(160, 0.04, 0.25, attack=0.001, decay=0.01)),
+                          at(0.055, noise(0.03, 0.45, 0.4, 0.008)), at(0.058, sine(120, 0.05, 0.22, attack=0.001, decay=0.014)),
+                          at(0.08, noise(0.04, 0.08, 0.7, 0.012))),
+    # volume: a rotary switch detent with a tiny metallic ring
+    "audio-volume-change": mix(noise(0.006, 0.45, 0.75, 0.0015), sine(2350, 0.05, 0.07, attack=0.0005, decay=0.012),
+                               sine(150, 0.025, 0.15, attack=0.0005, decay=0.006)),
+    # emptying the bin: a burst of teleprinter chatter slowing to a stop
+    "trash-empty": spring(mix(*[at(0.028 * i + 0.002 * i * i, mix(noise(0.008, 0.38 - i * 0.025, 0.7, 0.002),
+                                                                   sine(900 + 37 * (i % 3), 0.012, 0.05, attack=0.0005, decay=0.003)))
+                                for i in range(12)]), 0.12),
+    # warning (low battery and the like): a two-tone warble, twice
+    "dialog-warning": spring(seq(square(880, 0.09, 0.2), square(660, 0.09, 0.2), square(880, 0.09, 0.2), square(660, 0.13, 0.2, decay=0.2))),
+    # error: three short low buzzes
+    "dialog-error": spring(seq(square(220, 0.09, 0.26, top=3000), silence(0.05), square(220, 0.09, 0.26, top=3000),
+                               silence(0.05), square(220, 0.14, 0.26, top=3000, decay=0.25))),
+    # task complete: a rising three-step buzzer, the last held a moment
+    "complete": spring(seq(square(587, 0.06, 0.17), square(784, 0.06, 0.17), square(1175, 0.16, 0.17, decay=0.22))),
+    # network up / down: two quick pips rising or falling
+    "network-connectivity-established": spring(seq(sine(800, 0.05, 0.18), silence(0.04), sine(1200, 0.07, 0.18))),
+    "network-connectivity-lost": spring(seq(sine(1200, 0.05, 0.18), silence(0.04), sine(800, 0.08, 0.18))),
+    # login: main switch, hum swelling up, the CRT degauss thunk, then the console's ready signal
+    "desktop-login": spring(mix(clack(0.6, 80),
+                                at(0.02, hum(1.6, 0.22, attack=0.35, decay=1.1)),
+                                at(0.18, sine(62, 0.55, 0.3, attack=0.002, decay=0.16, freq_end=48,
+                                              partials=((1, 1.0), (1.5, 0.25), (2.02, 0.35)))),
+                                at(0.18, noise(0.3, 0.12, 0.08, 0.09)),
+                                at(0.95, pips(1000, 2, 0.06, 0.08, 0.16)),
+                                at(1.25, sine(1500, 0.22, 0.15, release=0.04))), 0.14, 0.35),
+    # logout: the ready signal falls, the hum winds down
+    "desktop-logout": spring(mix(seq(sine(1500, 0.08, 0.15), silence(0.04), sine(1000, 0.14, 0.15)),
+                                 at(0.2, hum(0.9, 0.2, attack=0.02, decay=0.35, f_end=30)),
+                                 at(0.95, clack(0.4, 75)))),
 }
-ALIASES = {"bell": "bell-window-system", "bell-terminal": "bell-window-system", "message": "message-new-instant",
-           "message-new-email": "message-new-instant", "camera-shutter": "screen-capture",
-           "battery-low": "dialog-warning", "dialog-error": "dialog-warning", "dialog-information": "message-new-instant"}
+ALIASES = {"bell": "bell-window-system", "bell-terminal": "bell-window-system", "window-attention": "bell-window-system",
+           "message": "message-new-instant", "message-new-email": "message-new-instant",
+           "dialog-information": "message-new-instant", "dialog-question": "bell-window-system",
+           "camera-shutter": "screen-capture", "battery-low": "dialog-warning", "battery-caution": "dialog-warning",
+           "suspend-error": "dialog-error", "service-login": "desktop-login", "service-logout": "desktop-logout",
+           "system-ready": "complete", "power-plug-in": "power-plug"}
 
 
 def write(path, samples):
@@ -4092,7 +4171,7 @@ def write(path, samples):
 
 INDEX = """[Sound Theme]
 Name=Petrel
-Comment=Original synthesized system sounds (bureau-theme.sh)
+Comment=Soviet equipment console sounds, synthesized (bureau-theme.sh v7.8)
 Inherits=freedesktop
 Directories=stereo
 
@@ -4112,7 +4191,7 @@ if __name__ == "__main__":
 PY
   gsettings set org.gnome.desktop.sound theme-name 'Petrel'
   gsettings set org.gnome.desktop.sound event-sounds true
-  ok "Petrel sound theme on (alerts, notifications, USB, charger, screenshots, volume)"
+  ok "Petrel console sounds on: panel buzzers, time-signal pips, relays, 50 Hz hum, shutter, teleprinter"
   if (( WANT_STARTUP_SOUND )); then
     mkdir -p "$HOME/.local/bin" "$CONF/systemd/user"
     cat > "$HOME/.local/bin/petrel-chime" <<'SH'

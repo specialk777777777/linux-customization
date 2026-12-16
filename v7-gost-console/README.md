@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.7 — see the notes for each version below._
+_Current: v7.8 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -54,6 +54,23 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.8
+
+- **Sound theme reworked as a Soviet equipment console.** Everything is synthesized on your machine, and there's a listening reel in `previews/sound-reel.wav`. Every sound has a little spring-reverb ring, like a speaker in a metal cabinet.
+  - **Login:** the main switch, the 50 Hz hum swelling up, a CRT degauss thunk, then two time-signal pips and a ready tone.
+  - **Logout:** the reverse.
+  - **Alerts:** warm square-wave panel buzzers in place of bells.
+  - **Messages:** 1 kHz pips like a radio time signal.
+  - **Devices:** heavy toggle switches with rising or falling buzzer steps.
+  - **Charger:** a contactor, with transformer hum swelling or winding down.
+  - **Screenshot:** a cloth focal-plane shutter.
+  - **Volume:** a rotary switch detent.
+  - **Emptying the bin:** teleprinter chatter.
+  - **Warning:** a two-tone warble.
+  - **Error:** three low buzzes.
+  - **Task complete:** a rising buzzer.
+  - **Network up/down:** two quick pips.
 
 ## v7.7
 
