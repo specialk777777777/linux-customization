@@ -1,6 +1,6 @@
 # v7 · PETREL (GOST console)
 
-_Current: v7.8 — see the notes for each version below._
+_Current: v7.9 — see the notes for each version below._
 
 v6's soft old-display look, pushed further toward a plain weapons-and-machinery console:
 - **The lettering is the main character.** GOST 2.304 type B, slanted 15° the way a draughtsman letters a drawing, everywhere it can go. Both cuts are built on your machine from OpenGost:
@@ -21,7 +21,7 @@ Everything else is as in v6: warm black, muted orange, amber for focus, turquois
 | ![login](previews/mockup-login.jpg) | ![icons](previews/icons.jpg) |
 | ![start page](previews/firefox-start-page.jpg) | ![lock](previews/mockup-lock.jpg) |
 | ![cursors](previews/cursors.png) | ![power-down](previews/power-down.jpg) |
-| ![more icons](previews/icons-more.png) | |
+| ![more icons](previews/icons-more.png) | ![daily dispatch](previews/daily-dispatch.png) |
 
 All previews use the real slanted GOST. The emulation layer is on in the desktop previews. The boot frames, icons, start page, dial and clock digits come from the scripts' own code. The top bar and dropdown frames and the login and lock screens (`mockup-*.jpg`) are mock-ups of the intended look.
 
@@ -54,6 +54,31 @@ All previews use the real slanted GOST. The emulation layer is on in the desktop
 **`bureau-firefox.sh`**
 - Slanted GOST in the toolbars and for pages that leave the font choice to the browser.
 - The start page is a framed console screen: segment clock, the date, a boxed search line, three labelled bookmark banks with `[1]`–`[C]` keys and dotted leaders, and a READY lamp.
+
+## v7.9
+
+- **Daily Dispatch** (new). A one-page briefing typed out in the terminal at teleprinter pace while the teleprinter chatters, ending on a bell. It covers:
+  - the machine: uptime, kernel, updates waiting, free storage, battery;
+  - the sky over your city: sunrise, sunset, daylight, moon and next full moon;
+  - the weather;
+  - **fine silver in CAD** per troy ounce and per gram, plus what 5, 10, 25 and 50 g come to;
+  - a date from the Soviet space archive (today's anniversary if there is one, otherwise the next).
+
+  Run `petrel-brief`, open **Daily Dispatch** from the app grid, or choose it from the PETREL menu on the top bar. Options: `--fast` (no typing delay), `--quiet` (no sound). See `previews/daily-dispatch.png`; its readings are sample figures.
+- **Sound theme, industrial and analogue.** No synthetic beeps left.
+  - **The sounds:**
+    - struck alarm bells with a clapper tick;
+    - the teleprinter's carriage bell for messages;
+    - knife switches and relays for devices;
+    - a contactor and a transformer thump-and-hum for the charger;
+    - a cloth shutter and a rotary detent;
+    - teleprinter chatter with a carriage return for emptying the bin;
+    - a vibrating-armature buzzer for warnings, a rougher one for errors;
+    - a rubber stamp and a light bell for "done".
+  - **Login and logout:** the breaker, transformer hum and a cooling fan spinning up, relays stepping through, a bell. Logout runs it all down.
+  - **Shared character:** everything goes through the same analogue chain: valve saturation, a small cabinet speaker, a spring tank and a faint hiss.
+  - New listening reel in `previews/sound-reel.wav`.
+- **SketchCAD** icon (a drafting compass over a sketched arc), and a teleprinter icon for Daily Dispatch.
 
 ## v7.8
 

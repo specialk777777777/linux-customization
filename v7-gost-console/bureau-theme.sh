@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  bureau-theme.sh  (v7.8, PETREL)  -  desktop theme for Fedora / GNOME
+#  bureau-theme.sh  (v7.9, PETREL)  -  desktop theme for Fedora / GNOME
 #
 #  An old Soviet-style digital and analogue display, kept simple and easy on the eyes:
 #  warm black, muted orange lettering, thin rules. Amber marks what's in focus, turquoise
@@ -277,7 +277,7 @@ if [[ "$MODE" == undo ]]; then
   remove_dir "$EXT_DIR/$EMBLEM_UUID"
   remove_dir "$EXT_DIR/$DISPLAY_UUID"
   remove_dir "$EXT_DIR/$INSTR_UUID"
-  rm -f -- "$HOME/.local/bin/petrel-doctor"
+  rm -f -- "$HOME/.local/bin/petrel-doctor" "$HOME/.local/bin/petrel-brief" "$HOME/.local/share/applications/petrel-dispatch.desktop"
   if [[ -d "$CURSOR_DIR" ]]; then remove_dir "$CURSOR_DIR"; fi
   gsettings reset org.gnome.desktop.interface cursor-theme
   # launchers of your own apps that were pointed at a PETREL icon: put the originals back
@@ -1889,6 +1889,7 @@ export default class PetrelInstruments extends Extension {
         m.addMenuItem(this._crtHint);
         m.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this._action(m, 'Pre-flight check', () => this._preflight());
+        this._action(m, 'Daily dispatch', () => launch(['petrel-dispatch.desktop'], 'ptyxis -- petrel-brief --hold'));
         Main.panel.addToStatusArea('petrel-mark', this._mark, 0, 'left');
     }
 
@@ -3217,6 +3218,10 @@ G = {
  'SoundCraft': 'M4 24h4 M10 18v12 M15 12v24 M20 20v8 M25 7v34 M30 15v18 M35 20v8 M40 22v4 M40 24h4',
  'DeckCraft': 'M6 8h36v24H6z M24 32v6 M16 42l8-4 8 4 M11 27l8-8 6 6 5-5 7 7',
  'CADCraft': 'M10 10h20l8 8v16H10z M10 41h28 M10 38v6 M38 38v6 M24 22a4 4 0 1 0 0.01 0 M30 10v8h8',
+ # a drafting compass over a sketched arc
+ 'SketchCAD': 'M22 4v5 M22 12a3 3 0 1 0 0.01 0 M20 15L12 41 M24 15l8 26 M36 41c4-5 6-11 5-18 M6 44h28',
+ # the daily dispatch: a teleprinter with its paper
+ 'Daily Dispatch': 'M6 24h36v14H6z M10 24l3-8h22l3 8 M15 16V6h18v10 M18 10h12 M11 31h4 M17 31h4 M23 31h4 M29 31h4 M35 31h2',
  'SolidCraft': 'M24 6l16 9v18l-16 9-16-9V15z M8 15l16 9 16-9 M24 24v18 M18 15a6 3 0 1 0 12 0a6 3 0 1 0-12 0 M18 15v5 M30 15v5',
  'GridCraft': 'M6 8h36v32H6z M6 16h36 M6 24h36 M6 32h36 M16 8v32 M29 8v32',
  'Web': 'M24 6a18 18 0 1 0 0.01 0 M30 18l-4 8-8 4 4-8z M24 6v4 M24 38v4 M6 24h4 M38 24h4',
@@ -3375,6 +3380,8 @@ NAMES = {
     'SoundCraft': ['ai.storyteller.soundcraft', 'soundcraft', 'petrel-soundcraft'],
     'DeckCraft': ['ai.storyteller.deckcraft', 'deckcraft', 'petrel-deckcraft'],
     'CADCraft': ['ai.storyteller.cadcraft', 'cadcraft', 'petrel-cadcraft'],
+    'SketchCAD': ['sketchcad', 'SketchCAD', 'ai.storyteller.sketchcad', 'petrel-sketchcad'],
+    'Daily Dispatch': ['petrel-dispatch'],
     'SolidCraft': ['ai.storyteller.solidcraft', 'solidcraft', 'petrel-solidcraft'],
     'GridCraft': ['ai.storyteller.gridcraft', 'gridcraft', 'petrel-gridcraft'],
     'Web': ['org.gnome.Epiphany', 'epiphany', 'web-browser'],
@@ -3440,6 +3447,7 @@ DISCOVER = {
     'SoundCraft': r'(?i)ai\.storyteller\.soundcraft|^soundcraft|SoundCraft',
     'DeckCraft': r'(?i)ai\.storyteller\.deckcraft|^deckcraft|DeckCraft',
     'CADCraft': r'(?i)ai\.storyteller\.cadcraft|^cadcraft|CADCraft',
+    'SketchCAD': r'(?i)sketch.?cad',
     'SolidCraft': r'(?i)ai\.storyteller\.solidcraft|^solidcraft|SolidCraft',
     'GridCraft': r'(?i)ai\.storyteller\.gridcraft|^gridcraft|GridCraft',
     'Web': r'Epiphany',
@@ -3476,7 +3484,7 @@ DISCOVER = {
 }
 # your own apps: also matched by their Name=, and if they point at a picture file instead of an
 # icon name, a copy of their launcher is made in ~/.local/share/applications that asks for ours
-OWN_APPS = {'Tubecam': 'petrel-tubecam', 'Relief Studio': 'petrel-relief-studio', 'ArtCraft Launcher': 'petrel-artcraft-launcher', 'PhotoCraft': 'petrel-photocraft', 'VectorCraft': 'petrel-vectorcraft', 'FilmCraft': 'petrel-filmcraft', 'LightCraft': 'petrel-lightcraft', 'PdfCraft': 'petrel-pdfcraft', 'EffectCraft': 'petrel-effectcraft', 'DesignCraft': 'petrel-designcraft', 'FigCraft': 'petrel-figcraft', 'WordCraft': 'petrel-wordcraft', 'SoundCraft': 'petrel-soundcraft', 'DeckCraft': 'petrel-deckcraft', 'CADCraft': 'petrel-cadcraft', 'SolidCraft': 'petrel-solidcraft', 'GridCraft': 'petrel-gridcraft'}
+OWN_APPS = {'Tubecam': 'petrel-tubecam', 'Relief Studio': 'petrel-relief-studio', 'ArtCraft Launcher': 'petrel-artcraft-launcher', 'PhotoCraft': 'petrel-photocraft', 'VectorCraft': 'petrel-vectorcraft', 'FilmCraft': 'petrel-filmcraft', 'LightCraft': 'petrel-lightcraft', 'PdfCraft': 'petrel-pdfcraft', 'EffectCraft': 'petrel-effectcraft', 'DesignCraft': 'petrel-designcraft', 'FigCraft': 'petrel-figcraft', 'WordCraft': 'petrel-wordcraft', 'SoundCraft': 'petrel-soundcraft', 'DeckCraft': 'petrel-deckcraft', 'CADCraft': 'petrel-cadcraft', 'SketchCAD': 'petrel-sketchcad', 'SolidCraft': 'petrel-solidcraft', 'GridCraft': 'petrel-gridcraft'}
 
 PLACES = {
     'folder': folder(), 'folder-documents': folder('M22 26h14 M22 31h14 M22 36h9'),
@@ -3630,7 +3638,7 @@ PY
   command -v gtk-update-icon-cache >/dev/null && gtk-update-icon-cache -f -t -q "$ICON_DIR" 2>/dev/null || true
   gsettings set org.gnome.desktop.interface icon-theme 'Petrel'
   update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
-  ok "Petrel lit display icons on: 87 apps (ArtCraft suite, Web, Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
+  ok "Petrel lit display icons on: 88 apps (ArtCraft suite, SketchCAD, Web, Tubecam and Relief Studio included), file types by their code, folders (anything else keeps its normal icon)"
 
   # cursors: dark glass with a lit amber edge, a gun-sight crosshair, a ring of lamps when busy
   if command -v rsvg-convert >/dev/null; then
@@ -3968,10 +3976,11 @@ ok "Prompt: [time]─[folder] (branch) ✕ error ▶ ; block cursor (open a new 
 if (( WANT_SOUNDS )); then
   step "8b. Sounds"
   python3 - "$SOUND_DIR" <<'PY'
-"""PETREL sound theme (bureau-theme.sh v7.8): a Soviet equipment console, all original and synthesized.
-Warm square-wave panel buzzers instead of bells, 1 kHz pips like a radio time signal, relays and
-heavy toggle switches with a little spring ring, 50 Hz transformer hum swelling and dying away, a
-cloth-shutter camera, teleprinter chatter, and a CRT degauss thunk when the console comes on.
+"""PETREL sound theme (bureau-theme.sh v7.9): an industrial control room, all synthesized and all original.
+Nothing digital: struck bells with a clapper, a vibrating-armature buzzer, relays and knife switches,
+50 Hz transformer hum, a cooling fan spinning up, a cloth camera shutter, a rotary detent, a
+teleprinter with its carriage bell. Every sound goes through the same analogue chain: a little valve
+saturation, a slow wobble of pitch, a small cabinet speaker, a spring tank and a faint hiss.
 Usage: python3 sounds.py <theme-dir>   (writes index.theme and stereo/*.wav)"""
 import math
 import os
@@ -3987,67 +3996,6 @@ TAU = 2 * math.pi
 
 def silence(sec):
     return [0.0] * int(RATE * sec)
-
-
-def env_ad(i, n, attack, decay):
-    t = i / RATE
-    return min(1.0, t / attack) * math.exp(-t / decay) if decay else min(1.0, t / attack)
-
-
-def square(freq, sec, amp=0.3, attack=0.003, decay=None, freq_end=None, top=5200, release=0.012):
-    """A warm square wave: odd harmonics only up to `top` Hz, like a panel buzzer behind a grille."""
-    n = int(RATE * sec)
-    out, phase = [], 0.0
-    for i in range(n):
-        f = freq if freq_end is None else freq * (freq_end / freq) ** (i / n)
-        phase += TAU * f / RATE
-        v, k = 0.0, 1
-        while k * f < top:
-            v += math.sin(k * phase) / k
-            k += 2
-        e = env_ad(i, n, attack, decay)
-        if i > n - RATE * release:                # soft key-off
-            e *= (n - i) / (RATE * release)
-        out.append(amp * e * v * 0.85)
-    return out
-
-
-def sine(freq, sec, amp=0.3, attack=0.004, decay=None, freq_end=None, partials=((1, 1.0),), release=0.015):
-    n = int(RATE * sec)
-    out, ph = [], [0.0] * len(partials)
-    for i in range(n):
-        f = freq if freq_end is None else freq * (freq_end / freq) ** (i / n)
-        v = 0.0
-        for k, (m, g) in enumerate(partials):
-            ph[k] += TAU * f * m / RATE
-            v += g * math.sin(ph[k])
-        e = env_ad(i, n, attack, decay)
-        if i > n - RATE * release:
-            e *= (n - i) / (RATE * release)
-        out.append(amp * e * v)
-    return out
-
-
-def noise(sec, amp=0.5, bright=0.5, decay=None):
-    """Filtered noise burst with a fast decay: contacts, blades, paper."""
-    n, out, last = int(RATE * sec), [], 0.0
-    decay = decay or sec / 4
-    for i in range(n):
-        last += bright * (rnd.uniform(-1, 1) - last)
-        out.append(amp * last * math.exp(-(i / RATE) / decay))
-    return out
-
-
-def clack(amp=0.55, body=95, bright=0.45):
-    """A heavy relay or toggle switch: contact snap plus a low body knock."""
-    return mix(noise(0.016, amp, bright, 0.004), sine(body, 0.07, amp * 0.7, attack=0.001, decay=0.018),
-               at(0.004, noise(0.01, amp * 0.5, 0.8, 0.002)))
-
-
-def hum(sec, amp=0.2, attack=0.2, decay=None, f_end=None, base=50.0):
-    """Transformer hum on 50 Hz mains: the fundamental with its strong 100 and 150 Hz partials."""
-    return sine(base, sec, amp, attack=attack, decay=decay, freq_end=f_end,
-                partials=((1, 0.6), (2, 1.0), (3, 0.45), (4, 0.2), (6, 0.08)), release=0.05)
 
 
 def mix(*tracks):
@@ -4070,81 +4018,229 @@ def at(offset, track):
     return silence(offset) + track
 
 
-def spring(track, mix_amt=0.16, tail=0.25):
-    """A small spring-reverb ring, like the speaker in a metal cabinet."""
-    x = track + silence(tail)
-    out = list(x)
-    for delay, fb, g in ((0.0297, 0.42, 1.0), (0.0371, 0.38, 0.8), (0.0411, 0.33, 0.6)):
-        d = int(RATE * delay)
-        buf = [0.0] * len(x)
-        lp = 0.0
-        for i in range(len(x)):
-            fbv = buf[i - d] if i >= d else 0.0
-            lp += 0.35 * (fbv - lp)                # darken each echo
-            buf[i] = x[i] + fb * lp
-            out[i] += mix_amt * g * lp
+def gain(track, g):
+    return [v * g for v in track]
+
+
+# ------------------------------------------------------------------ filters
+def biquad(x, kind, f, q=0.707):
+    w = TAU * f / RATE
+    c, s = math.cos(w), math.sin(w)
+    a = s / (2 * q)
+    if kind == 'lp':
+        b0, b1, b2 = (1 - c) / 2, 1 - c, (1 - c) / 2
+    elif kind == 'hp':
+        b0, b1, b2 = (1 + c) / 2, -(1 + c), (1 + c) / 2
+    else:                                          # band-pass, unity peak
+        b0, b1, b2 = a, 0.0, -a
+    a0, a1, a2 = 1 + a, -2 * c, 1 - a
+    b0, b1, b2, a1, a2 = b0 / a0, b1 / a0, b2 / a0, a1 / a0, a2 / a0
+    y, x1, x2, y1, y2 = [], 0.0, 0.0, 0.0, 0.0
+    for v in x:
+        o = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2
+        x2, x1, y2, y1 = x1, v, y1, o
+        y.append(o)
+    return y
+
+
+def noise_raw(sec):
+    return [rnd.uniform(-1, 1) for _ in range(int(RATE * sec))]
+
+
+def env(track, attack=0.002, decay=0.1, hold=0.0):
+    out = []
+    for i, v in enumerate(track):
+        t = i / RATE
+        e = min(1.0, t / attack) if attack else 1.0
+        if t > hold:
+            e *= math.exp(-(t - hold) / decay)
+        out.append(v * e)
     return out
 
 
-def pips(freq, n, on=0.06, off=0.06, amp=0.22, last=None):
-    """Time-signal pips; `last` makes the final one longer."""
-    parts = []
-    for k in range(n):
-        d = last if (last and k == n - 1) else on
-        parts += sine(freq, d, amp, attack=0.003, decay=None, release=0.008)
-        if k < n - 1:
-            parts += silence(off)
-    return parts
+# ------------------------------------------------------------------ sources
+def partials(freq, sec, parts, amp=0.3, wow=0.0, glide=None):
+    """Decaying sinusoids: parts = [(ratio, gain, decay)]. Used for bells, plates and bodies."""
+    n = int(RATE * sec)
+    out = [0.0] * n
+    for ratio, g, dec in parts:
+        ph = rnd.uniform(0, TAU)
+        for i in range(n):
+            t = i / RATE
+            f = freq * ratio * (1 + wow * math.sin(TAU * 0.7 * t))
+            if glide:
+                f *= glide ** (i / n)
+            ph += TAU * f / RATE
+            out[i] += amp * g * math.sin(ph) * math.exp(-t / dec)
+    return out
+
+
+def bell(freq=1180, sec=0.9, amp=0.3, damp=1.0):
+    """A small struck alarm bell: inharmonic partials, the clapper's tick on top."""
+    b = partials(freq, sec, [(1.0, 1.0, 0.42 * damp), (2.32, 0.45, 0.2 * damp), (4.25, 0.22, 0.09 * damp),
+                             (6.63, 0.1, 0.05 * damp), (0.5, 0.18, 0.3 * damp)], amp)
+    tick = env(biquad(noise_raw(0.01), 'bp', 3500, 1.2), 0.0005, 0.0018)
+    return mix(b, gain(tick, amp * 1.2))
+
+
+def clack(amp=0.5, body=110, bright=2800, sec=0.12):
+    """A relay or knife switch: contact snap, the armature's knock, the frame ringing briefly."""
+    snap = env(biquad(noise_raw(0.02), 'bp', bright, 0.9), 0.0004, 0.003)
+    knock = partials(body, sec, [(1, 1.0, 0.016), (2.7, 0.35, 0.008)], amp * 0.8)
+    ring = partials(body * 7.3, sec, [(1, 1.0, 0.03), (1.48, 0.5, 0.02)], amp * 0.08)
+    return mix(gain(snap, amp), knock, at(0.002, ring))
+
+
+def buzzer(sec, amp=0.3, rate=100, horn=1400, rough=0.35):
+    """A vibrating-armature buzzer: the armature slaps at twice mains frequency, the housing resonates."""
+    n = int(RATE * sec)
+    src, ph = [], 0.0
+    for i in range(n):
+        ph += TAU * rate * (1 + 0.01 * math.sin(TAU * 3.1 * i / RATE)) / RATE
+        s = math.sin(ph)
+        v = (1.0 if s > 0.15 else -0.4 if s < -0.6 else 0.0) * (1 + rough * rnd.uniform(-1, 1))
+        src.append(v)
+    body = mix(gain(biquad(src, 'bp', horn, 3.5), 1.0), gain(biquad(src, 'bp', horn * 2.1, 5), 0.5), gain(biquad(src, 'lp', 400), 0.4))
+    out = []
+    for i, v in enumerate(body):
+        t, e = i / RATE, 1.0
+        e = min(1.0, t / 0.01) * (1.0 if i < n - RATE * 0.02 else (n - i) / (RATE * 0.02))
+        out.append(amp * v * e)
+    return out
+
+
+def hum(sec, amp=0.2, attack=0.2, decay=None, f_end=None, base=50.0):
+    """Transformer hum on 50 Hz mains with its rattle of upper partials."""
+    n = int(RATE * sec)
+    out, ph = [], 0.0
+    for i in range(n):
+        t = i / RATE
+        f = base if f_end is None else base * (f_end / base) ** (i / n)
+        ph += TAU * f / RATE
+        v = 0.55 * math.sin(ph) + math.sin(2 * ph) + 0.5 * math.sin(3 * ph) + 0.25 * math.sin(4 * ph) + 0.12 * math.sin(6 * ph) + 0.05 * math.sin(8 * ph)
+        e = min(1.0, t / attack) if attack else 1.0
+        if decay:
+            e *= math.exp(-t / decay)
+        if i > n - RATE * 0.05:
+            e *= (n - i) / (RATE * 0.05)
+        out.append(amp * e * v)
+    return out
+
+
+def motor(sec, amp=0.22, f0=8, f1=60, blades=5, up=True):
+    """A cooling fan or tape motor spinning up (or down): blade tone and air rush."""
+    n = int(RATE * sec)
+    air = biquad(noise_raw(sec), 'bp', 700, 0.7)
+    out, ph = [], 0.0
+    for i in range(n):
+        k = i / n
+        prog = (1 - (1 - k) ** 2) if up else (1 - k) ** 1.6
+        f = f0 + (f1 - f0) * prog
+        ph += TAU * f * blades / RATE
+        tone = math.sin(ph) + 0.4 * math.sin(2 * ph) + 0.2 * math.sin(3 * ph)
+        e = (prog if up else prog) * (min(1.0, i / (RATE * 0.03)))
+        out.append(amp * e * (0.6 * tone + 2.2 * air[i] * prog))
+    return out
+
+
+def detent(amp=0.4):
+    """A rotary switch detent: a crisp tick with a tiny metallic ring."""
+    tick = env(biquad(noise_raw(0.01), 'bp', 4200, 1.5), 0.0003, 0.0012)
+    return mix(gain(tick, amp), partials(2350, 0.05, [(1, 1, 0.01), (1.62, 0.5, 0.006)], amp * 0.15),
+               partials(140, 0.03, [(1, 1, 0.005)], amp * 0.35))
+
+
+def teleprinter_strike(amp=0.3, pitch=1.0):
+    """One type-bar hitting the platen through the ribbon."""
+    hit = env(biquad(noise_raw(0.012), 'bp', 2400 * pitch, 1.1), 0.0004, 0.0022)
+    thud = partials(180 * pitch, 0.03, [(1, 1, 0.006), (2.4, 0.4, 0.004)], amp * 0.5)
+    return mix(gain(hit, amp), thud)
+
+
+def teleprinter(sec, amp=0.3, rate=10.0, seed=7):
+    """Teleprinter chatter: strikes at ~10 per second with the motor running under them."""
+    r = random.Random(seed)
+    tracks, t = [motor(sec, amp * 0.25, 40, 41, 3)], 0.02
+    while t < sec - 0.05:
+        tracks.append(at(t, teleprinter_strike(amp * r.uniform(0.75, 1.0), r.uniform(0.92, 1.08))))
+        t += r.uniform(0.7, 1.3) / rate
+    return mix(*tracks)
+
+
+# ------------------------------------------------------------------ the analogue chain
+def chain(track, drive=1.6, wow=0.0, spring_amt=0.16, tail=0.3, hiss=0.004, speaker=True):
+    x = track + silence(tail)
+    # valve saturation: soft and slightly asymmetric
+    x = [math.tanh(drive * v + 0.08 * v * v) / math.tanh(drive) for v in x]
+    # small cabinet speaker: no deep bass, rolled-off top, a resonance around 900 Hz
+    if speaker:
+        x = biquad(biquad(x, 'hp', 70, 0.7), 'lp', 7500, 0.7)
+        x = mix(x, gain(biquad(x, 'bp', 900, 1.4), 0.25))
+    # spring tank
+    out = list(x)
+    for delay, fb, g in ((0.0297, 0.45, 1.0), (0.0371, 0.4, 0.8), (0.0437, 0.35, 0.6)):
+        d = int(RATE * delay)
+        buf, lp = [0.0] * len(x), 0.0
+        for i in range(len(x)):
+            fbv = buf[i - d] if i >= d else 0.0
+            lp += 0.3 * (fbv - lp)
+            buf[i] = x[i] + fb * lp
+            out[i] += spring_amt * g * lp
+    # a faint hiss that follows the sound
+    level, hissy = 0.0, []
+    for v in out:
+        level = max(abs(v), level * 0.9995)
+        hissy.append(v + hiss * min(1.0, level * 4) * rnd.uniform(-1, 1))
+    return hissy
 
 
 SOUNDS = {
-    # panel buzzer: two square tones, high then low
-    "bell-window-system": spring(seq(square(988, 0.11, 0.24, decay=None), silence(0.02), square(740, 0.16, 0.24, decay=0.2))),
-    # incoming message: two short 1 kHz pips and a longer higher one, like a time signal
-    "message-new-instant": spring(seq(pips(1000, 2, 0.05, 0.07, 0.2), silence(0.07), sine(1500, 0.12, 0.2, release=0.02))),
-    # device in: toggle switch thrown, then a two-step rising buzzer
-    "device-added": spring(mix(clack(0.55, 100), at(0.07, seq(square(523, 0.07, 0.17), square(784, 0.11, 0.17, decay=0.15))))),
-    # device out: toggle back, two-step falling buzzer
-    "device-removed": spring(mix(clack(0.5, 90), at(0.07, seq(square(784, 0.07, 0.17), square(523, 0.11, 0.17, decay=0.15))))),
-    # charger in: contactor closes, the transformer hums up, a short ready pip
-    "power-plug": spring(mix(clack(0.55, 85), at(0.01, hum(0.55, 0.26, attack=0.18, decay=0.35)),
-                             at(0.32, sine(1000, 0.08, 0.14, release=0.02)))),
-    # charger out: the hum winds down in pitch and dies, contactor opens
-    "power-unplug": spring(mix(hum(0.5, 0.26, attack=0.01, decay=0.16, f_end=34), at(0.02, clack(0.45, 80)))),
-    # screenshot: a cloth focal-plane shutter - first curtain, second curtain, spring rattle
-    "screen-capture": mix(noise(0.022, 0.5, 0.55, 0.006), at(0.004, sine(160, 0.04, 0.25, attack=0.001, decay=0.01)),
-                          at(0.055, noise(0.03, 0.45, 0.4, 0.008)), at(0.058, sine(120, 0.05, 0.22, attack=0.001, decay=0.014)),
-                          at(0.08, noise(0.04, 0.08, 0.7, 0.012))),
-    # volume: a rotary switch detent with a tiny metallic ring
-    "audio-volume-change": mix(noise(0.006, 0.45, 0.75, 0.0015), sine(2350, 0.05, 0.07, attack=0.0005, decay=0.012),
-                               sine(150, 0.025, 0.15, attack=0.0005, decay=0.006)),
-    # emptying the bin: a burst of teleprinter chatter slowing to a stop
-    "trash-empty": spring(mix(*[at(0.028 * i + 0.002 * i * i, mix(noise(0.008, 0.38 - i * 0.025, 0.7, 0.002),
-                                                                   sine(900 + 37 * (i % 3), 0.012, 0.05, attack=0.0005, decay=0.003)))
-                                for i in range(12)]), 0.12),
-    # warning (low battery and the like): a two-tone warble, twice
-    "dialog-warning": spring(seq(square(880, 0.09, 0.2), square(660, 0.09, 0.2), square(880, 0.09, 0.2), square(660, 0.13, 0.2, decay=0.2))),
-    # error: three short low buzzes
-    "dialog-error": spring(seq(square(220, 0.09, 0.26, top=3000), silence(0.05), square(220, 0.09, 0.26, top=3000),
-                               silence(0.05), square(220, 0.14, 0.26, top=3000, decay=0.25))),
-    # task complete: a rising three-step buzzer, the last held a moment
-    "complete": spring(seq(square(587, 0.06, 0.17), square(784, 0.06, 0.17), square(1175, 0.16, 0.17, decay=0.22))),
-    # network up / down: two quick pips rising or falling
-    "network-connectivity-established": spring(seq(sine(800, 0.05, 0.18), silence(0.04), sine(1200, 0.07, 0.18))),
-    "network-connectivity-lost": spring(seq(sine(1200, 0.05, 0.18), silence(0.04), sine(800, 0.08, 0.18))),
-    # login: main switch, hum swelling up, the CRT degauss thunk, then the console's ready signal
-    "desktop-login": spring(mix(clack(0.6, 80),
-                                at(0.02, hum(1.6, 0.22, attack=0.35, decay=1.1)),
-                                at(0.18, sine(62, 0.55, 0.3, attack=0.002, decay=0.16, freq_end=48,
-                                              partials=((1, 1.0), (1.5, 0.25), (2.02, 0.35)))),
-                                at(0.18, noise(0.3, 0.12, 0.08, 0.09)),
-                                at(0.95, pips(1000, 2, 0.06, 0.08, 0.16)),
-                                at(1.25, sine(1500, 0.22, 0.15, release=0.04))), 0.14, 0.35),
-    # logout: the ready signal falls, the hum winds down
-    "desktop-logout": spring(mix(seq(sine(1500, 0.08, 0.15), silence(0.04), sine(1000, 0.14, 0.15)),
-                                 at(0.2, hum(0.9, 0.2, attack=0.02, decay=0.35, f_end=30)),
-                                 at(0.95, clack(0.4, 75)))),
+    # attention: an alarm bell struck twice
+    "bell-window-system": chain(mix(bell(1180, 0.8, 0.3), at(0.16, bell(1180, 0.8, 0.26)))),
+    # incoming message: the teleprinter's carriage bell, one ding with the platen's knock
+    "message-new-instant": chain(mix(teleprinter_strike(0.25), at(0.015, bell(1650, 0.7, 0.28, damp=0.8)))),
+    # device in: knife switch closes, a relay pulls in behind it
+    "device-added": chain(mix(clack(0.55, 95, 2400), at(0.11, clack(0.35, 150, 3600)))),
+    # device out: relay drops out, switch opens, a spring settles
+    "device-removed": chain(mix(clack(0.4, 150, 3600), at(0.09, clack(0.5, 85, 2100)),
+                                at(0.12, partials(420, 0.2, [(1, 1, 0.05), (1.53, 0.5, 0.03)], 0.05)))),
+    # charger in: contactor, transformer energises with a thump and settles to a hum
+    "power-plug": chain(mix(clack(0.55, 80, 2000), at(0.005, partials(48, 0.2, [(1, 1, 0.05)], 0.35)),
+                            at(0.01, hum(0.7, 0.2, attack=0.06, decay=0.4)))),
+    # charger out: hum collapses and sags in pitch, the contactor opens
+    "power-unplug": chain(mix(hum(0.55, 0.22, attack=0.005, decay=0.15, f_end=30), at(0.03, clack(0.45, 75, 1800)))),
+    # screenshot: a cloth focal-plane shutter, first and second curtain, then the spring rattle
+    "screen-capture": chain(mix(clack(0.5, 170, 3200, 0.06), at(0.05, clack(0.42, 130, 2600, 0.07)),
+                                at(0.075, env(biquad(noise_raw(0.05), 'bp', 5200, 2), 0.001, 0.01))), spring_amt=0.08, tail=0.1),
+    # volume: a rotary switch detent
+    "audio-volume-change": chain(detent(0.45), drive=1.2, spring_amt=0.06, tail=0.06, hiss=0.0),
+    # emptying the bin: the teleprinter runs a burst, then a carriage return slides home
+    "trash-empty": chain(mix(teleprinter(0.55, 0.3, 14, 3), at(0.56, gain(env(biquad(noise_raw(0.18), 'bp', 1600, 1.0), 0.02, 0.06), 0.25)),
+                             at(0.72, clack(0.35, 120, 3000)))),
+    # warning: the armature buzzer, two short bursts
+    "dialog-warning": chain(seq(buzzer(0.16, 0.3), silence(0.08), buzzer(0.22, 0.3))),
+    # error: a lower, rougher buzzer, three bursts
+    "dialog-error": chain(seq(buzzer(0.12, 0.32, 100, 900, 0.5), silence(0.06), buzzer(0.12, 0.32, 100, 900, 0.5),
+                              silence(0.06), buzzer(0.2, 0.32, 100, 900, 0.5))),
+    # task complete: a rubber stamp comes down, then a light bell
+    "complete": chain(mix(clack(0.5, 70, 1500, 0.1), at(0.09, bell(2100, 0.6, 0.16, damp=0.6)))),
+    # network up / down: a relay pulls in (or drops out) and the line hum comes up (or goes)
+    "network-connectivity-established": chain(mix(clack(0.38, 150, 3600), at(0.04, hum(0.35, 0.08, attack=0.1, decay=0.15, base=50)))),
+    "network-connectivity-lost": chain(mix(hum(0.3, 0.08, attack=0.005, decay=0.08, f_end=35), at(0.06, clack(0.38, 120, 3000)))),
+    # login: main breaker, transformer hum swells, cooling fan spins up, relays step through, the bell
+    "desktop-login": chain(mix(clack(0.6, 70, 1800, 0.15),
+                               at(0.01, hum(2.1, 0.17, attack=0.4, decay=1.6)),
+                               at(0.12, motor(1.6, 0.16, 4, 38, 5, up=True)),
+                               at(0.75, clack(0.3, 150, 3600)), at(0.88, clack(0.28, 160, 3800)), at(1.01, clack(0.3, 140, 3400)),
+                               at(1.3, bell(1180, 0.9, 0.22))), tail=0.4),
+    # logout: a last bell, relays drop out, the fan and hum run down, breaker opens
+    "desktop-logout": chain(mix(bell(1180, 0.6, 0.18, damp=0.7), at(0.25, clack(0.3, 140, 3400)), at(0.36, clack(0.3, 150, 3600)),
+                                at(0.4, motor(1.2, 0.15, 38, 2, 5, up=False)), at(0.4, hum(1.2, 0.15, attack=0.01, decay=0.5, f_end=32)),
+                                at(1.5, clack(0.5, 70, 1800, 0.15))), tail=0.4),
 }
+# a two-second teleprinter loop for the daily dispatch (petrel-brief)
+EXTRA = {"petrel-teleprinter": chain(teleprinter(2.0, 0.3, 11, 11), spring_amt=0.08, tail=0.0, hiss=0.002)}
+
 ALIASES = {"bell": "bell-window-system", "bell-terminal": "bell-window-system", "window-attention": "bell-window-system",
            "message": "message-new-instant", "message-new-email": "message-new-instant",
            "dialog-information": "message-new-instant", "dialog-question": "bell-window-system",
@@ -4153,25 +4249,30 @@ ALIASES = {"bell": "bell-window-system", "bell-terminal": "bell-window-system", 
            "system-ready": "complete", "power-plug-in": "power-plug"}
 
 
-def write(path, samples):
+# a few sounds come often or ring long, so they sit lower than the rest
+LEVEL = {"message-new-instant": 0.6, "dialog-information": 0.6, "message": 0.6, "message-new-email": 0.6,
+         "bell-window-system": 0.7, "bell": 0.7, "bell-terminal": 0.7, "window-attention": 0.7, "dialog-question": 0.7}
+
+
+def write(path, samples, loop=False):
     peak = max(1e-9, max(abs(s) for s in samples))
-    gain = min(1.0, 0.7 / peak)                   # never louder than -3 dBFS
-    tail = int(RATE * 0.03)                       # short fade-out: no clicks at the end
+    g = min(1.0, 0.7 / peak) * LEVEL.get(os.path.basename(path)[:-4], 1.0)   # never louder than -3 dBFS
+    tail = 0 if loop else int(RATE * 0.03)        # short fade-out: no clicks at the end
     with wave.open(path, "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(RATE)
         frames = bytearray()
         for i, s in enumerate(samples):
-            f = 1.0 if i < len(samples) - tail else (len(samples) - i) / tail
-            v = int(max(-1, min(1, s * gain * f)) * 32767)
+            f = 1.0 if i < len(samples) - tail else (len(samples) - i) / max(1, tail)
+            v = int(max(-1, min(1, s * g * f)) * 32767)
             frames += struct.pack("<hh", v, v)
         w.writeframes(bytes(frames))
 
 
 INDEX = """[Sound Theme]
 Name=Petrel
-Comment=Soviet equipment console sounds, synthesized (bureau-theme.sh v7.8)
+Comment=Industrial control-room sounds, synthesized (bureau-theme.sh v7.9)
 Inherits=freedesktop
 Directories=stereo
 
@@ -4184,6 +4285,8 @@ if __name__ == "__main__":
     os.makedirs(os.path.join(out, "stereo"), exist_ok=True)
     for name, samples in SOUNDS.items():
         write(os.path.join(out, "stereo", name + ".wav"), samples)
+    for name, samples in EXTRA.items():
+        write(os.path.join(out, "stereo", name + ".wav"), samples, loop=True)
     for alias, target in ALIASES.items():
         write(os.path.join(out, "stereo", alias + ".wav"), SOUNDS[target])
     with open(os.path.join(out, "index.theme"), "w") as f:
@@ -4191,7 +4294,7 @@ if __name__ == "__main__":
 PY
   gsettings set org.gnome.desktop.sound theme-name 'Petrel'
   gsettings set org.gnome.desktop.sound event-sounds true
-  ok "Petrel console sounds on: panel buzzers, time-signal pips, relays, 50 Hz hum, shutter, teleprinter"
+  ok "Petrel control-room sounds on: struck bells, armature buzzers, relays, 50 Hz hum, fan, shutter, teleprinter"
   if (( WANT_STARTUP_SOUND )); then
     mkdir -p "$HOME/.local/bin" "$CONF/systemd/user"
     cat > "$HOME/.local/bin/petrel-chime" <<'SH'
@@ -14222,6 +14325,332 @@ PY
 else
   ok "VS Code not installed - skipped"
 fi
+
+# ----------------------------------------------------------------------------- daily dispatch
+step "10b. Daily dispatch"
+mkdir -p "$HOME/.local/bin" "$HOME/.local/share/applications"
+cat > "$HOME/.local/bin/petrel-brief" <<'PY'
+#!/usr/bin/env python3
+"""petrel-brief (bureau-theme.sh v7.9): the PETREL-4 daily dispatch.
+Types a one-page briefing onto the terminal at teleprinter pace, with the teleprinter chattering:
+the machine, storage and battery, the sky (sun, moon), the weather, fine silver by the troy ounce
+and by the gram (and what a few common weights come to), and a date from the Soviet space archive.
+Options: --fast (no typing delay), --quiet (no sound), --hold (wait for Enter at the end)."""
+import datetime as dt
+import json
+import math
+import os
+import random
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+
+ARGS = set(sys.argv[1:])
+FAST, QUIET, HOLD = '--fast' in ARGS, '--quiet' in ARGS, '--hold' in ARGS
+W = 64
+AMB, HI, DIM, TUR, RED, RST = '\033[38;2;217;147;74m', '\033[38;2;230;182;92m', '\033[38;2;110;74;38m', '\033[38;2;85;179;168m', '\033[38;2;238;154;134m', '\033[0m'
+HOME = os.path.expanduser('~')
+CFG = {'latitude': 49.28, 'longitude': -123.12, 'place': 'VANCOUVER', 'units': 'metric', 'currency': 'CAD'}
+try:
+    CFG.update(json.load(open(os.path.join(HOME, '.local/share/gnome-shell/extensions/petrel-instruments@kell.local/config.json'))))
+except Exception:
+    pass
+
+# ------------------------------------------------------------------ sound: the teleprinter
+_loop = None
+
+
+def chatter(on):
+    global _loop
+    if QUIET:
+        return
+    if on and _loop is None:
+        f = os.path.join(os.environ.get('XDG_DATA_HOME', os.path.join(HOME, '.local/share')), 'sounds/Petrel/stereo/petrel-teleprinter.wav')
+        player = shutil.which('pw-play') or shutil.which('paplay')
+        if player and os.path.exists(f):
+            loop = f'while :; do {player} {"--volume 0.35 " if player.endswith("pw-play") else ""}"{f}"; done'
+            _loop = subprocess.Popen(['bash', '-c', loop], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    elif not on and _loop is not None:
+        try:
+            os.killpg(_loop.pid, 15)
+        except Exception:
+            pass
+        _loop = None
+
+
+def ding():
+    if QUIET:
+        return
+    f = os.path.join(HOME, '.local/share/sounds/Petrel/stereo/message-new-instant.wav')
+    player = shutil.which('pw-play') or shutil.which('paplay')
+    if player and os.path.exists(f):
+        subprocess.Popen([player, f], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def out(text, col=AMB, cps=180):
+    """Print one line at teleprinter pace."""
+    sys.stdout.write(col)
+    for ch in text:
+        sys.stdout.write(ch)
+        sys.stdout.flush()
+        if not FAST and ch != ' ':
+            time.sleep(1 / cps * random.uniform(0.6, 1.4))
+    sys.stdout.write(RST + '\n')
+    sys.stdout.flush()
+    if not FAST:
+        time.sleep(0.06)          # carriage return
+
+
+def row(name, value, col=HI):
+    name, value = name.upper(), str(value).upper()
+    dots = max(2, W - len(name) - len(value) - 2)
+    line = f'{name} ' + '.' * dots + ' '
+    sys.stdout.write(AMB)
+    for ch in line:
+        sys.stdout.write(ch)
+        sys.stdout.flush()
+        if not FAST and ch != ' ':
+            time.sleep(1 / 420)
+    sys.stdout.write(RST)
+    out(value, col)
+
+
+def head(text):
+    out('')
+    out(f'>> {text.upper()} ' + '-' * max(2, W - len(text) - 4), HI, 260)
+
+
+# ------------------------------------------------------------------ readings
+def read(path):
+    try:
+        return open(path).read().strip()
+    except Exception:
+        return ''
+
+
+def fetch(url, timeout=6):
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'petrel-brief/1.0'})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode())
+    except Exception:
+        return None
+
+
+def uptime():
+    try:
+        s = float(read('/proc/uptime').split()[0])
+    except Exception:
+        return '--'
+    d, h, m = int(s // 86400), int(s % 86400 // 3600), int(s % 3600 // 60)
+    return f'{d}D {h:02d}H' if d else f'{h}H {m:02d}M'
+
+
+def battery():
+    for b in ('BAT0', 'BAT1', 'BATT'):
+        cap = read(f'/sys/class/power_supply/{b}/capacity')
+        if cap:
+            st = read(f'/sys/class/power_supply/{b}/status').upper() or '--'
+            return f'{cap} % · {st}'
+    return 'NONE'
+
+
+def updates():
+    if not shutil.which('dnf'):
+        return '--'
+    try:
+        r = subprocess.run(['dnf', 'check-update', '-q', '--cacheonly'], capture_output=True, text=True, timeout=12)
+        n = len([l for l in r.stdout.splitlines() if l.strip() and not l.startswith(' ') and '.' in l.split()[0]])
+        return 'NONE WAITING' if r.returncode == 0 else f'{n} WAITING'
+    except Exception:
+        return '--'
+
+
+def sun_times(day, lat, lon):
+    """Sunrise and sunset (local time) from the NOAA approximation."""
+    n = day.timetuple().tm_yday
+    g = 2 * math.pi / 365 * (n - 1)
+    eq = 229.18 * (0.000075 + 0.001868 * math.cos(g) - 0.032077 * math.sin(g) - 0.014615 * math.cos(2 * g) - 0.040849 * math.sin(2 * g))
+    decl = (0.006918 - 0.399912 * math.cos(g) + 0.070257 * math.sin(g) - 0.006758 * math.cos(2 * g)
+            + 0.000907 * math.sin(2 * g) - 0.002697 * math.cos(3 * g) + 0.00148 * math.sin(3 * g))
+    la = math.radians(lat)
+    c = (math.cos(math.radians(90.833)) / (math.cos(la) * math.cos(decl))) - math.tan(la) * math.tan(decl)
+    if c < -1 or c > 1:
+        return None
+    ha = math.degrees(math.acos(c))
+    off = dt.datetime.now().astimezone().utcoffset().total_seconds() / 60
+    rise = 720 - 4 * (lon + ha) - eq + off
+    sset = 720 - 4 * (lon - ha) - eq + off
+    f = lambda m: f'{int(m // 60) % 24:02d}:{int(m % 60):02d}'
+    return f(rise), f(sset), f'{int((sset - rise) // 60)}H {int((sset - rise) % 60):02d}M'
+
+
+def moon():
+    syn = 29.530588853
+    ref = dt.datetime(2000, 1, 6, 18, 14, tzinfo=dt.timezone.utc)
+    age = ((dt.datetime.now(dt.timezone.utc) - ref).total_seconds() / 86400) % syn
+    lit = (1 - math.cos(2 * math.pi * age / syn)) / 2
+    names = ['NEW', 'WAXING CRESCENT', 'FIRST QUARTER', 'WAXING GIBBOUS', 'FULL', 'WANING GIBBOUS', 'LAST QUARTER', 'WANING CRESCENT']
+    name = names[int((age / syn) * 8 + 0.5) % 8]
+    to_full = (syn / 2 - age) % syn
+    return f'{name} · {round(lit * 100)} %', f'IN {round(to_full)} DAYS' if to_full > 0.5 else 'TONIGHT'
+
+
+WX = {0: 'CLEAR', 1: 'FAIR', 2: 'PART CLOUD', 3: 'OVERCAST', 45: 'FOG', 48: 'RIME FOG', 51: 'DRIZZLE', 53: 'DRIZZLE', 55: 'DRIZZLE',
+      56: 'FREEZING DRIZZLE', 57: 'FREEZING DRIZZLE', 61: 'RAIN', 63: 'RAIN', 65: 'HEAVY RAIN', 66: 'FREEZING RAIN', 67: 'FREEZING RAIN',
+      71: 'SNOW', 73: 'SNOW', 75: 'HEAVY SNOW', 77: 'SNOW GRAINS', 80: 'SHOWERS', 81: 'SHOWERS', 82: 'HEAVY SHOWERS',
+      85: 'SNOW SHOWERS', 86: 'SNOW SHOWERS', 95: 'THUNDERSTORM', 96: 'STORM, HAIL', 99: 'STORM, HAIL'}
+
+# well-documented dates from the Soviet space programme
+ARCHIVE = [
+    (10, 4, 1957, 'SPUTNIK 1, THE FIRST ARTIFICIAL SATELLITE, IS LAUNCHED'),
+    (11, 3, 1957, 'SPUTNIK 2 CARRIES LAIKA INTO ORBIT'),
+    (9, 14, 1959, 'LUNA 2 BECOMES THE FIRST CRAFT TO REACH THE MOON'),
+    (10, 7, 1959, 'LUNA 3 PHOTOGRAPHS THE FAR SIDE OF THE MOON'),
+    (4, 12, 1961, 'YURI GAGARIN ORBITS THE EARTH IN VOSTOK 1'),
+    (6, 16, 1963, 'VALENTINA TERESHKOVA FLIES VOSTOK 6'),
+    (3, 18, 1965, 'ALEXEI LEONOV MAKES THE FIRST SPACEWALK'),
+    (2, 3, 1966, 'LUNA 9 MAKES THE FIRST SOFT LANDING ON THE MOON'),
+    (11, 17, 1970, 'LUNOKHOD 1 ROLLS ONTO THE MOON'),
+    (12, 15, 1970, 'VENERA 7 LANDS ON VENUS AND SENDS DATA BACK'),
+    (4, 19, 1971, 'SALYUT 1, THE FIRST SPACE STATION, IS LAUNCHED'),
+    (2, 20, 1986, 'THE CORE MODULE OF MIR IS LAUNCHED'),
+    (11, 15, 1988, 'BURAN FLIES ONE UNCREWED ORBITAL MISSION AND LANDS ITSELF'),
+]
+
+
+def archive(today):
+    hits = [e for e in ARCHIVE if (e[0], e[1]) == (today.month, today.day)]
+    if hits:
+        m, d, y, text = hits[0]
+        return 'ON THIS DAY', f'{y}: {text}'
+    def nxt(e):
+        d = dt.date(today.year, e[0], e[1])
+        return d if d > today else dt.date(today.year + 1, e[0], e[1])
+    e = min(ARCHIVE, key=nxt)
+    days = (nxt(e) - today).days
+    return f'IN {days} DAY{"S" if days != 1 else ""}', f'{e[2]}: {e[3]}'
+
+
+def wrap(text, width):
+    words, lines, cur = text.split(), [], ''
+    for w in words:
+        if len(cur) + len(w) + 1 > width:
+            lines.append(cur)
+            cur = w
+        else:
+            cur = (cur + ' ' + w).strip()
+    return lines + ([cur] if cur else [])
+
+
+# ------------------------------------------------------------------ the dispatch
+def main():
+    now = dt.datetime.now()
+    today = now.date()
+    host = os.uname().nodename.split('.')[0].upper()
+    chatter(True)
+    try:
+        out('=' * W, DIM, 900)
+        out(f'PETREL-4 · DAILY DISPATCH', HI)
+        out(f'{now:%A %d %B %Y · %H:%M}'.upper() + f' · {host}', AMB)
+        out('=' * W, DIM, 900)
+
+        head('the machine')
+        row('running for', uptime())
+        row('kernel', os.uname().release.split('.fc')[0])
+        row('updates', updates())
+        try:
+            du = shutil.disk_usage(HOME)
+            row('storage free', f'{du.free / 1e9:.0f} GB OF {du.total / 1e9:.0f} GB', HI if du.free / du.total > 0.1 else RED)
+        except Exception:
+            pass
+        row('battery', battery())
+
+        head(f'the sky over {CFG["place"]}')
+        st = sun_times(today, float(CFG['latitude']), float(CFG['longitude']))
+        if st:
+            row('sunrise', st[0])
+            row('sunset', st[1])
+            row('daylight', st[2])
+        ph, full = moon()
+        row('moon', ph)
+        row('next full moon', full)
+
+        imp = CFG.get('units') == 'imperial'
+        q = (f'https://api.open-meteo.com/v1/forecast?latitude={CFG["latitude"]}&longitude={CFG["longitude"]}'
+             '&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m'
+             '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&forecast_days=1&timezone=auto'
+             + ('&temperature_unit=fahrenheit&wind_speed_unit=mph' if imp else ''))
+        wx = fetch(q)
+        head('the weather')
+        if wx and 'current' in wx:
+            c, d = wx['current'], wx.get('daily', {})
+            u = 'F' if imp else 'C'
+            row('now', f'{round(c["temperature_2m"])}°{u} · {WX.get(c.get("weather_code"), "--")}')
+            row('wind', f'{round(c["wind_speed_10m"])} {"MPH" if imp else "KM/H"}')
+            row('humidity', f'{round(c["relative_humidity_2m"])} %')
+            if d.get('temperature_2m_min'):
+                row('today', f'{round(d["temperature_2m_min"][0])}° – {round(d["temperature_2m_max"][0])}° · {WX.get(d["weather_code"][0], "--")}')
+                row('chance of rain', f'{d["precipitation_probability_max"][0]} %', TUR)
+        else:
+            row('weather', 'NO SIGNAL', RED)
+
+        cur = str(CFG.get('currency', 'CAD')).upper()
+        ag = fetch(f'https://xaus.com/api/v1/spot?currency={cur}')
+        head(f'fine silver · {cur}')
+        try:
+            usd, fx = float(ag['silver_usd_oz']), float(ag.get('fx_rate') or 1)
+            oz = usd * fx
+            g = oz / 31.1034768
+            row('per troy ounce', f'{oz:.2f} {cur}')
+            row('per gram', f'{g:.3f} {cur}')
+            for w in (5, 10, 25, 50):
+                row(f'{w} g of fine silver', f'{g * w:.2f} {cur}', AMB)
+        except Exception:
+            row('silver', 'NO SIGNAL', RED)
+
+        head('from the archive')
+        when, text = archive(today)
+        out(when, TUR)
+        for line in wrap(text, W):
+            out(line, AMB)
+
+        out('')
+        out('=' * W, DIM, 900)
+        out('END OF DISPATCH', HI)
+    finally:
+        chatter(False)
+    ding()
+    if HOLD:
+        try:
+            input(f'{DIM}[ENTER] TO CLOSE{RST} ')
+        except EOFError:
+            pass
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except KeyboardInterrupt:
+        chatter(False)
+        print(RST)
+PY
+chmod +x "$HOME/.local/bin/petrel-brief"
+cat > "$HOME/.local/share/applications/petrel-dispatch.desktop" <<'DESKTOP'
+[Desktop Entry]
+Type=Application
+Name=Daily Dispatch
+Comment=The PETREL-4 daily briefing, typed out on the teleprinter
+Exec=petrel-brief --hold
+Icon=petrel-dispatch
+Terminal=true
+Categories=Utility;
+Keywords=brief;dispatch;silver;weather;teleprinter;
+DESKTOP
+update-desktop-database "$HOME/.local/share/applications" >/dev/null 2>&1 || true
+ok "Daily dispatch: run petrel-brief, open Daily Dispatch, or pick it from the PETREL menu"
 
 # ----------------------------------------------------------------------------- check-up
 step "11. Check-up"
