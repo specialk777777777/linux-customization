@@ -1,0 +1,83 @@
+/* PETREL design language for web pages (Burnout log, start pages, Gradio extras).
+   Source of truth: linux-customization/design-language/. Night is the default;
+   day follows the system's light mode, or data-theme="day" on <html>. */
+
+:root {
+  color-scheme: dark;
+  /* surfaces */
+  --p-room: #0B1516;  --p-panel: #132426;  --p-raised: #1D3B3D;  --p-raised-hi: #2C4648;
+  --p-inset: #071112; --p-glass: #060909;  --p-rule: #1D4144;    --p-rule-hi: #3A5A5C;
+  /* lettering */
+  --p-bone: #E6E0D0;  --p-bone-hi: #F3EFE5; --p-label: #8FA3A0;   --p-dim: #5F7C7A;
+  /* brand and signals */
+  --p-petrol: #1B5153; --p-petrol-hi: #2F6A6C;
+  --p-amber: #F2A93B; --p-amber-hi: #F7C26A; --p-amber-lo: #7A5A22; --p-amber-glass: #1C170D;
+  --p-red: #C03C28;   --p-red-hi: #E4573A;   --p-red-lo: #8E2A1C;
+  --p-go: #5FD0A2;    --p-caution: #F5C542;  --p-alarm: #E8452F;
+  /* type */
+  --p-nameplate: "OpenGost Type B TT", "OpenGost Type B", "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
+  --p-text: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --p-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* shape */
+  --p-r-key: 2px; --p-r-panel: 3px; --p-r-bezel: 10px;
+  --p-lip: 0 2px 0 var(--p-inset);
+  --p-recess: inset 0 1px 3px rgb(0 0 0 / .6);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme=night]) {
+    color-scheme: light;
+    --p-room: #E8E3D6; --p-panel: #F4F1E9; --p-raised: #DCD5C5; --p-raised-hi: #D2CAB7;
+    --p-inset: #FBF9F4; --p-rule: #C9C1AE; --p-rule-hi: #A89F8A;
+    --p-bone: #141B1C; --p-bone-hi: #0A0F10; --p-label: #4F5E5B; --p-dim: #8C9692;
+    --p-amber: #8A5A0E; --p-amber-hi: #E09A2D; --p-amber-lo: #B98A3A; --p-amber-glass: #F6E8C8;
+    --p-red: #B23A26; --p-red-hi: #C03C28; --p-go: #2F6B57; --p-caution: #8A6A0E; --p-alarm: #A33522;
+    --p-lip: 0 2px 0 #B9B09A; --p-recess: inset 0 1px 2px rgb(20 27 28 / .18);
+  }
+}
+:root[data-theme=day] {
+  color-scheme: light;
+  --p-room: #E8E3D6; --p-panel: #F4F1E9; --p-raised: #DCD5C5; --p-raised-hi: #D2CAB7;
+  --p-inset: #FBF9F4; --p-rule: #C9C1AE; --p-rule-hi: #A89F8A;
+  --p-bone: #141B1C; --p-bone-hi: #0A0F10; --p-label: #4F5E5B; --p-dim: #8C9692;
+  --p-amber: #8A5A0E; --p-amber-hi: #E09A2D; --p-amber-lo: #B98A3A; --p-amber-glass: #F6E8C8;
+  --p-red: #B23A26; --p-red-hi: #C03C28; --p-go: #2F6B57; --p-caution: #8A6A0E; --p-alarm: #A33522;
+  --p-lip: 0 2px 0 #B9B09A; --p-recess: inset 0 1px 2px rgb(20 27 28 / .18);
+}
+
+/* ---- the parts ---- */
+.p-plate {              /* engraved nameplate */
+  font-family: var(--p-nameplate); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--p-label); font-size: 12px;
+}
+.p-plate .ru { color: var(--p-dim); margin-left: .6em; }
+.p-plate .ru::before { content: "· "; }
+.p-index::before {      /* amber triangle before a section title */
+  content: ""; display: inline-block; width: .62em; height: .54em; margin-right: .5em;
+  background: var(--p-amber); clip-path: polygon(50% 0, 100% 100%, 0 100%); vertical-align: .08em;
+}
+.p-panel { background: var(--p-panel); border: 1px solid var(--p-rule); border-radius: var(--p-r-panel); }
+.p-inset { background: var(--p-inset); border: 1px solid var(--p-rule); box-shadow: var(--p-recess); }
+.p-readout {
+  font-family: var(--p-mono); font-variant-numeric: tabular-nums; color: var(--p-amber);
+  background: var(--p-amber-glass); border: 1px solid var(--p-rule); border-radius: var(--p-r-key); padding: 2px 8px;
+}
+.p-key {
+  font: 600 14px/1 var(--p-text); min-height: 40px; padding: 8px 16px; cursor: pointer;
+  color: var(--p-bone); background: var(--p-raised); border: 1px solid var(--p-rule);
+  border-radius: var(--p-r-key); box-shadow: var(--p-lip);
+}
+.p-key:hover { background: var(--p-raised-hi); border-color: var(--p-rule-hi); }
+.p-key:active { box-shadow: var(--p-recess); transform: translateY(1px); }
+.p-key.primary { background: var(--p-red); border-color: var(--p-red-lo); color: #F3EFE5; box-shadow: 0 2px 0 var(--p-red-lo); }
+.p-key.primary:hover { background: var(--p-red-hi); }
+.p-key.danger { background: transparent; color: var(--p-red-hi); border-color: var(--p-red); box-shadow: none; }
+.p-key[aria-pressed=true] { background: var(--p-amber-glass); color: var(--p-amber); border-color: var(--p-amber); }
+.p-lamp {
+  display: inline-block; font: 600 11px/1 var(--p-nameplate); letter-spacing: .1em; text-transform: uppercase;
+  padding: 4px 8px; border-radius: var(--p-r-key); color: var(--p-dim); background: var(--p-inset); border: 1px solid var(--p-rule);
+}
+.p-lamp.go { background: var(--p-go); border-color: var(--p-go); color: var(--p-glass); }
+.p-lamp.amber { background: var(--p-amber); border-color: var(--p-amber); color: var(--p-glass); }
+.p-lamp.caution { background: var(--p-caution); border-color: var(--p-caution); color: var(--p-glass); }
+.p-lamp.alarm { background: var(--p-alarm); border-color: var(--p-alarm); color: #F3EFE5; }
+:focus-visible { outline: 2px solid var(--p-amber); outline-offset: 2px; }

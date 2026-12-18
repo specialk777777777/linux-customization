@@ -12,6 +12,12 @@ between the folders, and any version can be installed or removed on its own.
 ![v2](v2-cockpit/previews/desktop-day.png)
 ![v3](v3-petrel/previews/desktop-night.jpg)
 
+## Design language
+
+[`design-language/`](design-language/) holds PETREL as a design language for the apps too
+(SketchCAD, Relief Studio, TubeCam, the Burnout log): the colours, type, marks and parts, plus
+`petrel_qt.py` for Qt apps and `petrel.css` for web pages.
+
 ## Each version has three scripts
 
 | Script | What it styles | Needs |
