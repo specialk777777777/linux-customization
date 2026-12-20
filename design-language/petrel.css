@@ -11,6 +11,7 @@
   --p-bone: #E6E0D0;  --p-bone-hi: #F3EFE5; --p-label: #8FA3A0;   --p-dim: #5F7C7A;
   /* brand and signals */
   --p-petrol: #1B5153; --p-petrol-hi: #2F6A6C;
+  --p-cockpit: #4FA6A8; --p-cockpit-hi: #7FC4C2; --p-cockpit-glass: #143334;   /* where you are */
   --p-amber: #F2A93B; --p-amber-hi: #F7C26A; --p-amber-lo: #7A5A22; --p-amber-glass: #1C170D;
   --p-red: #C03C28;   --p-red-hi: #E4573A;   --p-red-lo: #8E2A1C;
   --p-go: #5FD0A2;    --p-caution: #F5C542;  --p-alarm: #E8452F;
@@ -31,6 +32,7 @@
     --p-bone: #141B1C; --p-bone-hi: #0A0F10; --p-label: #4F5E5B; --p-dim: #8C9692;
     --p-amber: #8A5A0E; --p-amber-hi: #E09A2D; --p-amber-lo: #B98A3A; --p-amber-glass: #F6E8C8;
     --p-red: #B23A26; --p-red-hi: #C03C28; --p-go: #2F6B57; --p-caution: #8A6A0E; --p-alarm: #A33522;
+    --p-cockpit: #1F6E70; --p-cockpit-hi: #1F6266; --p-cockpit-glass: #D3E6E3;
     --p-lip: 0 2px 0 #B9B09A; --p-recess: inset 0 1px 2px rgb(20 27 28 / .18);
   }
 }
@@ -41,6 +43,7 @@
   --p-bone: #141B1C; --p-bone-hi: #0A0F10; --p-label: #4F5E5B; --p-dim: #8C9692;
   --p-amber: #8A5A0E; --p-amber-hi: #E09A2D; --p-amber-lo: #B98A3A; --p-amber-glass: #F6E8C8;
   --p-red: #B23A26; --p-red-hi: #C03C28; --p-go: #2F6B57; --p-caution: #8A6A0E; --p-alarm: #A33522;
+  --p-cockpit: #1F6E70; --p-cockpit-hi: #1F6266; --p-cockpit-glass: #D3E6E3;
   --p-lip: 0 2px 0 #B9B09A; --p-recess: inset 0 1px 2px rgb(20 27 28 / .18);
 }
 
@@ -81,3 +84,38 @@
 .p-lamp.caution { background: var(--p-caution); border-color: var(--p-caution); color: var(--p-glass); }
 .p-lamp.alarm { background: var(--p-alarm); border-color: var(--p-alarm); color: #F3EFE5; }
 :focus-visible { outline: 2px solid var(--p-amber); outline-offset: 2px; }
+
+/* ---- v2: texture and instruments ---- */
+.p-section {            /* turquoise section label: 02 · EXTRUDE · ВЫДАВЛИВАНИЕ */
+  font-family: var(--p-nameplate); font-weight: 600; text-transform: uppercase;
+  letter-spacing: .12em; color: var(--p-cockpit-hi); font-size: 11px;
+}
+.p-kbd {                /* keyboard chip */
+  font: 10px/1.4 var(--p-mono); color: var(--p-label); border: 1px solid var(--p-rule-hi);
+  border-bottom-width: 2px; border-radius: 2px; padding: 0 4px;
+}
+.p-big { font: 400 44px/1 var(--p-mono); font-variant-numeric: tabular-nums; color: var(--p-amber); }
+.p-knurl {              /* knurled hairline divider */
+  height: 6px; border: 0;
+  background: repeating-linear-gradient(60deg, var(--p-rule) 0 1px, transparent 1px 4px),
+              repeating-linear-gradient(-60deg, var(--p-rule) 0 1px, transparent 1px 4px);
+}
+.p-ruler-x {            /* milled ruler along the top of a canvas */
+  height: 20px;
+  background: repeating-linear-gradient(90deg, var(--p-rule-hi) 0 1px, transparent 1px 10px) bottom / 100% 4px no-repeat,
+              repeating-linear-gradient(90deg, var(--p-rule-hi) 0 1px, transparent 1px 50px) bottom / 100% 7px no-repeat,
+              repeating-linear-gradient(90deg, var(--p-cockpit) 0 1px, transparent 1px 100px) bottom / 100% 10px no-repeat;
+}
+.p-journal { font: 11px/1.9 var(--p-mono); }
+.p-journal time { color: var(--p-cockpit-hi); margin-right: 1em; }
+.p-journal .live { color: var(--p-amber); }
+.p-journal .alarm { color: var(--p-alarm); }
+.p-selected { background: var(--p-cockpit-glass); box-shadow: inset 3px 0 0 var(--p-cockpit); }
+.p-grain { position: relative; isolation: isolate; }
+.p-grain::after {       /* the matte enamel grain: put .p-grain on <body> */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 2147483647; opacity: .07;
+  mix-blend-mode: screen;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .9 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme=night]) .p-grain::after { mix-blend-mode: multiply; opacity: .12; } }
+:root[data-theme=day] .p-grain::after { mix-blend-mode: multiply; opacity: .12; }

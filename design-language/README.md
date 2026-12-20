@@ -1,6 +1,6 @@
 # PETREL design language
 
-One look for every tool: SketchCAD, Relief Studio, TubeCam, the Burnout log and the PETREL desktop.
+One look for every tool: SketchCAD, Relief Studio, TubeCam and the PETREL desktop.
 They should feel like instruments mounted in the same console: an alternate present where Soviet
 instrument design carried on, built by one bureau.
 
@@ -13,20 +13,26 @@ source the apps copy from.
 | [`petrel.css`](petrel.css) | Web pages: the same tokens as CSS variables, night and day, and the parts |
 | [`tokens.json`](tokens.json) | The tokens on their own, for anything else (Gradio, Pyto, curses, VS Code) |
 | [`insignia.svg`](insignia.svg) | The PETREL insignia: triangle, crescent sail, speed line |
+| [`logo/petrel-logo.svg`](logo/petrel-logo.svg) | The Petrel logo: the insignia with the PETREL wordmark (bone; `-ink` for paper) |
 
 Copy a file into an app, don't import across repos. Each app keeps working on its own.
 
-## Five rules
+## Six rules
 
 1. **Petrol-black console, bone lettering.** Every app is dark by default. Panels are enamelled
    petrol-black; lettering is bone, never pure white.
 2. **Amber means live.** A value the machine is reading or you are setting, the focused control,
-   the selected thing. Nothing decorative is amber.
-3. **Red means do it.** One red key per view: the command the view exists for (Build, Render,
-   Export, Start burnout). Destructive commands are red outlines, never filled.
-4. **Green means signal.** Running, present, done. Only on lamps and the monitor, never on keys.
-5. **Engraved, not printed.** Nameplates in GOST drafting capitals, numbered stations
-   (01, 02, ...), the Russian name beside the English one, 1px engraved rules, no soft shadows.
+   the tool in hand. Nothing decorative is amber.
+3. **Turquoise means where you are.** The MiG-cockpit turquoise marks position, never values: the
+   selected row, the open tab, the active tool's slot, ruler scales, section labels, journal times.
+4. **Red means do it.** One red key per view: the command the view exists for (Build, Render,
+   Export, Record). Destructive commands are red outlines, never filled.
+5. **Green means signal.** Running, present, done. Only on lamps and the monitor, never on keys.
+6. **Engraved, not printed; precise, not busy.** Nameplates in GOST drafting capitals, numbered
+   stations (01, 02, ...), the Russian name beside the English one, 1px engraved rules, no soft
+   shadows. Texture comes from materials, not from fake hardware: a fine matte grain over the
+   window, knurled hairline dividers, milled rulers. Competence comes from what the screen tells
+   you: tolerances, units, keyboard keys, a journal of what happened.
 
 ## Colour
 
@@ -44,7 +50,10 @@ Night (default)
 | bone-hi | `#F3EFE5` | strong lettering, text on red |
 | label | `#8FA3A0` | help text, nameplates |
 | dim | `#5F7C7A` | disabled, placeholders |
-| petrol | `#1B5153` | brand; selection fill |
+| petrol | `#1B5153` | brand; insignia ground |
+| cockpit | `#4FA6A8` | where you are: index bars, open tab, ruler majors |
+| cockpit-hi | `#7FC4C2` | turquoise lettering: section labels, ruler numbers |
+| cockpit-glass | `#143334` | behind the selected row or active tool |
 | amber | `#F2A93B` | live values, focus, selection marks |
 | amber-glass | `#1C170D` | behind an amber readout |
 | red | `#C03C28` | the primary command; alarms |
@@ -79,11 +88,18 @@ Sizes (Qt points / web px): label 8 / 12, text 9 / 15, heading 11 / 20, brand 14
 ## Marks
 
 - **Index triangle**: a small amber triangle, apex up, before a section title or on the active station.
-- **Index bar**: a 3px amber bar on the left of the selected row (lists, menus, sidebars).
-- **Open tab**: a 3px amber line across its top.
+- **Index bar**: a 3px turquoise bar on the left of the selected row (lists, menus, sidebars, the tool rail).
+- **Open tab**: a 3px turquoise line across its top.
 - **Station numbers**: panels are numbered `01`, `02`... in the mono face.
-- **Insignia**: in each app's header, bone on petrol; and as the app icon's frame (a petrol enamel
-  triangle with a bone rim and an amber gusset at the apex, the app's own glyph inside).
+- **Logo**: the Petrel logo (insignia and PETREL wordmark) is the home key at the top left of every
+  app (`P.home_button`), opening the app's recent files. The insignia alone stays the app icon's frame.
+- **Grain**: a fine warm noise over the whole window, about 7% (`P.Grain(central)`, `.p-grain`).
+- **Knurl**: a 6px knurled hairline divider between groups in a side panel (`P.Knurl()`, `.p-knurl`).
+- **Rulers**: milled ticks along the top and left edge of a drawing canvas, turquoise every major
+  step, in the canvas's own units (`P.draw_rulers` from `drawForeground`).
+- **Keyboard chips**: the key beside a tool or command (`P.kbd`, `.p-kbd`); tool rails show them.
+- **Journal**: a timestamped log of what the app did, newest last, done ✓ / in progress … / failed !
+  (`P.Journal`, fed from the status bar with `P.journal_state`).
 - **Lamps**: annunciator lamps for state (off / go / amber / caution / alarm), with short Russian
   captions where the app already uses them (СИГНАЛ, ЗАПИСЬ, ПЕРЕГРУЗКА).
 
@@ -100,8 +116,11 @@ Sizes (Qt points / web px): label 8 / 12, text 9 / 15, heading 11 / 20, brand 14
 | Progress | inset trough, amber fill; go when finished | |
 | Readout | amber mono on amber-glass | live values |
 | Status line | amber mono on inset, along the bottom | |
-| List row selected | petrol fill, amber index bar | |
-| Tab open | panel fill, amber line on top, bone-hi nameplate | |
+| List row selected | cockpit-glass fill, turquoise index bar | |
+| Tab open | panel fill, turquoise line on top, bone-hi nameplate | |
+| Tool rail | vertical toolbar `#rail`; active tool cockpit-glass, turquoise bar, amber label | keys shown beside names |
+| Section label | `#section`, turquoise nameplate | `02 · EXTRUDE · ВЫДАВЛИВАНИЕ` |
+| Big value | `#big`, 26pt amber mono | the one value a panel is about |
 
 ## Voice
 
