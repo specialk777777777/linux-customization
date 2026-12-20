@@ -440,6 +440,7 @@ def home_button(parent=None, height: int = 40, menu=None, on_click=None):
     b.setObjectName("home")
     b.setIcon(QIcon(logo_pixmap(height)))
     b.setIconSize(QSize(round(height * LOGO_VIEWBOX[2] / LOGO_VIEWBOX[3]), height))
+    b.setFixedSize(round(height * LOGO_VIEWBOX[2] / LOGO_VIEWBOX[3]) + 12, height + 8)
     b.setToolTip("Petrel")
     b.setAccessibleName("Petrel home")
     if menu is not None:
@@ -523,6 +524,11 @@ def kbd(text: str, parent=None):
     lab = QLabel(text, parent)
     lab.setObjectName("kbd")
     return lab
+
+
+def with_key(label: str, shortcut: str | None) -> str:
+    """A tool's text with its key after it, for rail buttons: 'Line  L'."""
+    return f"{label}\u2003{shortcut}" if shortcut else label
 
 
 def section(en: str, ru: str | None = None, number: str | None = None, parent=None):
